@@ -1,0 +1,2813 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weiny's book</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Source Serif 4 (Academic Serif with crisp Vietnamese) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- KaTeX for crisp LaTeX rendering -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              paper: "#FAF8F3",
+              sidebar: "#F2EFE6",
+              activeItem: "#EAE4D7",
+              borderWarm: "#DDD8CC",
+              ink: "#1F1F1F",
+              inkMuted: "#5C5852",
+              burgundy: "#6E1E1E",
+              burgundyDark: "#521515",
+              burgundyLight: "#F7EFEF",
+            },
+            fontFamily: {
+              serif: ['"Source Serif 4"', "Georgia", "serif"],
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        background-color: #faf8f3;
+        color: #1f1f1f;
+        font-family: "Inter", system-ui, sans-serif;
+      }
+
+      /* Warm subtle scrollbars */
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #d4cfc2;
+        border-radius: 3px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb:hover {
+        background: #bdb6a6;
+      }
+
+      /* KaTeX typography harmony */
+      .katex {
+        font-size: 1.04em;
+      }
+      .katex-display {
+        margin: 1.25rem 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0.25rem 0;
+      }
+
+      /* Academic Markdown Prose */
+      .math-prose {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: 17px;
+        line-height: 1.8;
+        color: #1f1f1f;
+      }
+      .math-prose h1 {
+        font-size: 1.85rem;
+        font-weight: 700;
+        margin: 1.75rem 0 0.75rem;
+        line-height: 1.3;
+        color: #111111;
+        border-bottom: 1px solid #ddd8cc;
+        padding-bottom: 0.35rem;
+      }
+      .math-prose h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 1.5rem 0 0.6rem;
+        line-height: 1.35;
+        color: #1f1f1f;
+      }
+      .math-prose h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin: 1.2rem 0 0.45rem;
+        color: #6e1e1e;
+      }
+      .math-prose p {
+        margin-bottom: 1rem;
+      }
+      .math-prose strong {
+        font-weight: 700;
+        color: #111111;
+      }
+      .math-prose em {
+        font-style: italic;
+      }
+      .math-prose blockquote {
+        border-left: 3px solid #6e1e1e;
+        background-color: #f2efe6;
+        padding: 0.75rem 1.1rem;
+        margin: 1.25rem 0;
+        border-radius: 0 4px 4px 0;
+        font-style: italic;
+        color: #3a3631;
+      }
+      .math-prose ul,
+      .math-prose ol {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      .math-prose ul {
+        list-style-type: disc;
+      }
+      .math-prose ol {
+        list-style-type: decimal;
+      }
+      .math-prose li {
+        margin-bottom: 0.35rem;
+      }
+      .math-prose hr {
+        border: 0;
+        height: 1px;
+        background: #ddd8cc;
+        margin: 1.75rem 0;
+      }
+      .math-prose code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85em;
+        background: #eae4d7;
+        padding: 0.12rem 0.35rem;
+        border-radius: 3px;
+      }
+      .math-prose a.external-link {
+        color: #6e1e1e;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(110, 30, 30, 0.45);
+      }
+      .math-prose a.external-link:hover {
+        text-decoration-color: #6e1e1e;
+      }
+      .math-prose button.internal-link {
+        display: inline;
+        color: #6e1e1e;
+        background: #f7efef;
+        border: 1px solid rgba(110, 30, 30, 0.25);
+        border-radius: 3px;
+        padding: 0.05rem 0.35rem;
+        font-size: 0.94em;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      .math-prose button.internal-link:hover {
+        background: #efe0e0;
+      }
+
+      /* Smooth accordion for solution reveal */
+      .reveal-panel {
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+    </style>
+  </head>
+  <body
+    class="h-screen flex flex-col overflow-hidden bg-paper text-ink antialiased"
+  >
+    <!-- ==================== HEADER ==================== -->
+    <header
+      class="h-16 bg-paper border-b border-borderWarm px-4 sm:px-6 flex items-center justify-between shrink-0 z-30"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          id="mobileMenuBtn"
+          class="lg:hidden p-2 -ml-2 rounded border border-borderWarm text-ink hover:bg-sidebar"
+          aria-label="Mở danh mục"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+        <div
+          class="flex items-baseline gap-2.5 cursor-pointer"
+          onclick="goHome()"
+        >
+          <h1
+            class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink"
+          >
+            Thư viện toán học
+          </h1>
+          <span
+            class="hidden md:inline-block text-[11px] font-medium uppercase tracking-widest text-inkMuted border-l border-borderWarm pl-2.5"
+          >
+            Ghi chép &amp; Bài tập
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Header: GitHub Auth & Editor Controls -->
+      <div id="headerAuthArea" class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="flex-1 flex overflow-hidden relative">
+      <!-- Mobile Backdrop -->
+      <div
+        id="sidebarBackdrop"
+        class="hidden fixed inset-0 bg-black/25 z-20 lg:hidden"
+        onclick="toggleMobileSidebar(false)"
+      ></div>
+
+      <!-- ===== LEFT SIDEBAR ===== -->
+      <aside
+        id="sidebar"
+        class="fixed lg:static inset-y-0 left-0 z-30 w-[320px] sm:w-[355px] bg-sidebar border-r border-borderWarm flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out h-full"
+      >
+        <!-- Two Primary Tabs: Nội dung học | Câu hỏi -->
+        <div class="flex border-b border-borderWarm bg-sidebar shrink-0">
+          <button
+            id="tabStudyBtn"
+            onclick="switchMainTab('study')"
+            class="flex-1 py-3 text-sm font-medium text-center border-b-2 border-burgundy text-burgundy transition-colors"
+          >
+            Nội dung học
+          </button>
+          <button
+            id="tabQuestionsBtn"
+            onclick="switchMainTab('questions')"
+            class="flex-1 py-3 text-sm font-medium text-center border-b-2 border-transparent text-inkMuted hover:text-ink transition-colors"
+          >
+            Câu hỏi
+          </button>
+        </div>
+
+        <!-- TAB 1: NỘI DUNG HỌC (Hierarchical Topics: Chủ đề lớn -> Chủ đề con -> Items) -->
+        <div id="sidebarStudyPane" class="flex-1 flex flex-col overflow-hidden">
+          <!-- Quick search + Editor action bar -->
+          <div class="p-3.5 border-b border-borderWarm space-y-2.5 shrink-0">
+            <input
+              id="studySearchInput"
+              type="text"
+              oninput="renderStudySidebar()"
+              placeholder="Tìm bài viết, chủ đề, thẻ..."
+              class="w-full px-3 py-1.5 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy placeholder:text-stone-400"
+            />
+            <div id="studyEditorActions" class="hidden flex flex-wrap gap-1.5">
+              <button
+                onclick="openCategoryModal()"
+                class="flex-1 text-[11px] font-medium px-2 py-1.5 rounded border border-borderWarm bg-white text-ink hover:bg-activeItem transition-colors whitespace-nowrap"
+              >
+                + Chủ đề lớn
+              </button>
+              <button
+                onclick="openSubtopicModal()"
+                class="flex-1 text-[11px] font-medium px-2 py-1.5 rounded border border-borderWarm bg-white text-ink hover:bg-activeItem transition-colors whitespace-nowrap"
+              >
+                + Chủ đề con
+              </button>
+              <button
+                onclick="startNewItem('question')"
+                class="w-full text-[11px] font-medium px-2 py-1.5 rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors"
+              >
+                + Soạn câu hỏi mới
+              </button>
+            </div>
+          </div>
+
+          <!-- Hierarchical Tree -->
+          <div
+            id="studyTreeContainer"
+            class="flex-1 overflow-y-auto custom-scroll pb-8"
+          >
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- TAB 2: CÂU HỎI (Dedicated Question Bank) -->
+        <div
+          id="sidebarQuestionsPane"
+          class="hidden flex-1 flex flex-col overflow-hidden"
+        >
+          <div class="p-3.5 border-b border-borderWarm space-y-2.5 shrink-0">
+            <input
+              id="qSearchInput"
+              type="text"
+              oninput="renderQuestionsSidebar()"
+              placeholder="Tìm đề bài, từ khóa, thẻ..."
+              class="w-full px-3 py-1.5 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy placeholder:text-stone-400"
+            />
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label
+                  for="qCatFilter"
+                  class="block text-[10px] font-semibold text-inkMuted uppercase tracking-wider mb-0.5"
+                  >Chủ đề lớn</label
+                >
+                <select
+                  id="qCatFilter"
+                  onchange="onQCatFilterChange()"
+                  class="w-full px-2 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+                >
+                  <option value="all">Tất cả</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  for="qSubFilter"
+                  class="block text-[10px] font-semibold text-inkMuted uppercase tracking-wider mb-0.5"
+                  >Chủ đề con</label
+                >
+                <select
+                  id="qSubFilter"
+                  onchange="renderQuestionsSidebar()"
+                  class="w-full px-2 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+                >
+                  <option value="all">Tất cả</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Status Filter Buttons: Tất cả / Chưa làm / Đã làm -->
+            <div>
+              <div
+                class="text-[10px] font-semibold text-inkMuted uppercase tracking-wider mb-1"
+              >
+                Trạng thái làm bài
+              </div>
+              <div
+                class="grid grid-cols-3 border border-borderWarm rounded overflow-hidden bg-white"
+              >
+                <button
+                  id="statusBtnAll"
+                  onclick="setQuestionStatusFilter('all')"
+                  class="py-1.5 text-xs font-medium bg-burgundy text-white transition-colors"
+                >
+                  Tất cả
+                </button>
+                <button
+                  id="statusBtnTodo"
+                  onclick="setQuestionStatusFilter('todo')"
+                  class="py-1.5 text-xs font-medium text-inkMuted hover:bg-sidebar border-l border-borderWarm transition-colors"
+                >
+                  Chưa làm
+                </button>
+                <button
+                  id="statusBtnDone"
+                  onclick="setQuestionStatusFilter('done')"
+                  class="py-1.5 text-xs font-medium text-inkMuted hover:bg-sidebar border-l border-borderWarm transition-colors"
+                >
+                  Đã làm
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <span
+                id="qCountText"
+                class="text-[11px] font-medium text-inkMuted"
+                >0 câu hỏi</span
+              >
+              <button
+                id="qQuickAddBtn"
+                onclick="startNewItem('question')"
+                class="hidden text-[11px] font-medium px-2.5 py-1 rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors"
+              >
+                + Soạn câu hỏi
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="questionsListContainer"
+            class="flex-1 overflow-y-auto custom-scroll pb-8"
+          >
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== RIGHT MAIN CANVAS: READER OR OBSIDIAN EDITOR ===== -->
+      <main
+        id="mainCanvas"
+        class="flex-1 overflow-y-auto custom-scroll bg-paper"
+      >
+        <div
+          id="canvasContainer"
+          class="w-full max-w-4xl mx-auto px-5 sm:px-10 py-8 sm:py-12"
+        >
+          <!-- Rendered by JS -->
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================== MODAL: GITHUB FINE-GRAINED TOKEN LOGIN ==================== -->
+    <div
+      id="loginModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[1px]"
+    >
+      <div
+        class="bg-paper border border-borderWarm rounded-md shadow-xl w-full max-w-lg overflow-hidden"
+      >
+        <div
+          class="px-6 py-4 border-b border-borderWarm bg-sidebar flex items-center justify-between"
+        >
+          <h2 class="font-serif font-bold text-lg text-ink">
+            Đăng nhập chế độ chỉnh sửa
+          </h2>
+          <button
+            onclick="closeLoginModal()"
+            class="text-inkMuted hover:text-ink text-2xl leading-none"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form onsubmit="handleGithubLogin(event)" class="p-6 space-y-4">
+          <p class="text-xs text-inkMuted leading-relaxed">
+            Nhập
+            <strong>GitHub Fine-Grained Personal Access Token</strong> (quyền
+            <code class="bg-activeItem px-1 rounded"
+              >Contents: Read and write</code
+            >) để chỉnh sửa và lưu trực tiếp file dữ liệu lên GitHub Pages.
+          </p>
+
+          <div>
+            <label
+              class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+              >Fine-Grained Token</label
+            >
+            <input
+              id="ghTokenInput"
+              type="password"
+              placeholder="github_pat_..."
+              required
+              class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                >Repository (owner/repo)</label
+              >
+              <input
+                id="ghRepoInput"
+                type="text"
+                placeholder="username/math-library"
+                required
+                class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label
+                  class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                  >Branch</label
+                >
+                <input
+                  id="ghBranchInput"
+                  type="text"
+                  value="main"
+                  required
+                  class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                  >Đường dẫn JSON</label
+                >
+                <input
+                  id="ghPathInput"
+                  type="text"
+                  value="data.json"
+                  required
+                  class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="loginError"
+            class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2"
+          ></div>
+
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-borderWarm"
+          >
+            <button
+              type="button"
+              onclick="enableLocalDemoEditor()"
+              class="text-xs font-medium px-3.5 py-2 rounded border border-borderWarm bg-white text-ink hover:bg-sidebar transition-colors"
+            >
+              Dùng thử chế độ chỉnh sửa (Local)
+            </button>
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                onclick="closeLoginModal()"
+                class="text-xs font-medium px-3.5 py-2 rounded border border-borderWarm bg-white text-inkMuted hover:bg-sidebar"
+              >
+                Hủy
+              </button>
+              <button
+                id="ghLoginSubmitBtn"
+                type="submit"
+                class="text-xs font-medium px-4 py-2 rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors"
+              >
+                Xác thực &amp; Đăng nhập
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: INSERT LINK (INTERNAL OR EXTERNAL) ==================== -->
+    <div
+      id="linkModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[1px]"
+    >
+      <div
+        class="bg-paper border border-borderWarm rounded-md shadow-xl w-full max-w-md overflow-hidden"
+      >
+        <div
+          class="px-6 py-4 border-b border-borderWarm bg-sidebar flex items-center justify-between"
+        >
+          <h2 class="font-serif font-bold text-lg text-ink">Chèn liên kết</h2>
+          <button
+            onclick="closeLinkModal()"
+            class="text-inkMuted hover:text-ink text-2xl leading-none"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <div
+            class="grid grid-cols-2 border border-borderWarm rounded overflow-hidden bg-white text-xs"
+          >
+            <button
+              type="button"
+              id="linkTabInternal"
+              onclick="switchLinkModalTab('internal')"
+              class="py-2 font-medium bg-burgundy text-white transition-colors"
+            >
+              Bài viết / Bài tập nội bộ
+            </button>
+            <button
+              type="button"
+              id="linkTabExternal"
+              onclick="switchLinkModalTab('external')"
+              class="py-2 font-medium text-inkMuted hover:bg-sidebar border-l border-borderWarm transition-colors"
+            >
+              Đường dẫn bên ngoài
+            </button>
+          </div>
+
+          <div id="linkInternalPane" class="space-y-3">
+            <div>
+              <label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                >Chọn bài trong thư viện</label
+              >
+              <select
+                id="internalLinkSelect"
+                class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+              ></select>
+            </div>
+            <div>
+              <label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                >Tên hiển thị (tùy chọn)</label
+              >
+              <input
+                id="internalLinkLabel"
+                type="text"
+                placeholder="Để trống nếu dùng tên gốc của bài"
+                class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+              />
+            </div>
+          </div>
+
+          <div id="linkExternalPane" class="hidden space-y-3">
+            <div>
+              <label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                >URL trang web ngoài</label
+              >
+              <input
+                id="externalLinkUrl"
+                type="url"
+                placeholder="https://..."
+                class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+                >Tên hiển thị</label
+              >
+              <input
+                id="externalLinkLabel"
+                type="text"
+                placeholder="VD: Tài liệu tham khảo"
+                class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+              />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-borderWarm">
+            <button
+              type="button"
+              onclick="closeLinkModal()"
+              class="px-4 py-2 text-xs font-medium border border-borderWarm rounded bg-white text-ink hover:bg-sidebar"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              onclick="confirmInsertLink()"
+              class="px-4 py-2 text-xs font-medium rounded bg-burgundy text-white hover:bg-burgundyDark"
+            >
+              Chèn liên kết
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT CHỦ ĐỀ LỚN ==================== -->
+    <div
+      id="categoryModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[1px]"
+    >
+      <div
+        class="bg-paper border border-borderWarm rounded-md shadow-xl w-full max-w-md overflow-hidden"
+      >
+        <div
+          class="px-6 py-4 border-b border-borderWarm bg-sidebar flex items-center justify-between"
+        >
+          <h2
+            id="categoryModalTitle"
+            class="font-serif font-bold text-lg text-ink"
+          >
+            Thêm chủ đề lớn
+          </h2>
+          <button
+            onclick="closeCategoryModal()"
+            class="text-inkMuted hover:text-ink text-2xl leading-none"
+          >
+            &times;
+          </button>
+        </div>
+        <form onsubmit="saveCategory(event)" class="p-6 space-y-4">
+          <input type="hidden" id="editCategoryId" />
+          <div>
+            <label
+              class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+              >Tên chủ đề lớn *</label
+            >
+            <input
+              id="catNameInput"
+              type="text"
+              required
+              placeholder="VD: Giải tích, Hình học, Xác suất..."
+              class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+            />
+          </div>
+          <div>
+            <label
+              class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+              >Mô tả ngắn</label
+            >
+            <textarea
+              id="catDescInput"
+              rows="2"
+              placeholder="Phạm vi kiến thức tổng quát..."
+              class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy resize-none"
+            ></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-borderWarm">
+            <button
+              type="button"
+              onclick="closeCategoryModal()"
+              class="px-4 py-2 text-xs font-medium border border-borderWarm rounded bg-white text-ink hover:bg-sidebar"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-xs font-medium rounded bg-burgundy text-white hover:bg-burgundyDark"
+            >
+              Lưu
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT CHỦ ĐỀ CON ==================== -->
+    <div
+      id="subtopicModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[1px]"
+    >
+      <div
+        class="bg-paper border border-borderWarm rounded-md shadow-xl w-full max-w-md overflow-hidden"
+      >
+        <div
+          class="px-6 py-4 border-b border-borderWarm bg-sidebar flex items-center justify-between"
+        >
+          <h2
+            id="subtopicModalTitle"
+            class="font-serif font-bold text-lg text-ink"
+          >
+            Thêm chủ đề con
+          </h2>
+          <button
+            onclick="closeSubtopicModal()"
+            class="text-inkMuted hover:text-ink text-2xl leading-none"
+          >
+            &times;
+          </button>
+        </div>
+        <form onsubmit="saveSubtopic(event)" class="p-6 space-y-4">
+          <input type="hidden" id="editSubtopicId" />
+          <div>
+            <label
+              class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+              >Thuộc chủ đề lớn *</label
+            >
+            <select
+              id="subParentSelect"
+              required
+              class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+            ></select>
+          </div>
+          <div>
+            <label
+              class="block text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1"
+              >Tên chủ đề con *</label
+            >
+            <input
+              id="subNameInput"
+              type="text"
+              required
+              placeholder="VD: Giới hạn & Liên tục, Đạo hàm..."
+              class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
+            />
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-borderWarm">
+            <button
+              type="button"
+              onclick="closeSubtopicModal()"
+              class="px-4 py-2 text-xs font-medium border border-borderWarm rounded bg-white text-ink hover:bg-sidebar"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-xs font-medium rounded bg-burgundy text-white hover:bg-burgundyDark"
+            >
+              Lưu
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== LIGHTBOX FOR IMAGE ZOOM ==================== -->
+    <div
+      id="lightbox"
+      class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
+      onclick="closeLightbox()"
+    >
+      <button
+        class="absolute top-4 right-5 text-white/80 hover:text-white text-3xl leading-none"
+        onclick="closeLightbox()"
+      >
+        &times;
+      </button>
+      <div
+        class="max-w-5xl max-h-[90vh] flex flex-col items-center gap-2"
+        onclick="event.stopPropagation()"
+      >
+        <img
+          id="lightboxImg"
+          src=""
+          alt=""
+          class="max-w-full max-h-[82vh] rounded shadow-2xl object-contain bg-white"
+        />
+        <p
+          id="lightboxCaption"
+          class="text-xs text-stone-200 font-serif italic"
+        ></p>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-5 right-5 z-[70] px-4 py-2.5 rounded bg-ink text-white text-xs font-medium shadow-lg"
+    ></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+      const DATA_STORAGE_KEY = "math_lib_v2_data";
+      const DONE_STORAGE_KEY = "math_lib_v2_completed";
+      const AUTH_STORAGE_KEY = "math_lib_v2_auth";
+
+      // Rich Academic Vietnamese Sample Data
+      const DEFAULT_DATA = {
+        categories: [
+          {
+            id: "cat-calc",
+            name: "Giải tích",
+            description: "Giới hạn, đạo hàm, khảo sát hàm số và tích phân.",
+          },
+          {
+            id: "cat-geom",
+            name: "Hình học",
+            description:
+              "Hình học phẳng, đường tròn, phương tích và biến hình.",
+          },
+          {
+            id: "cat-prob",
+            name: "Xác suất",
+            description:
+              "Tổ hợp, biến cố, xác suất có điều kiện và công thức Bayes.",
+          },
+        ],
+        subtopics: [
+          {
+            id: "sub-limit",
+            categoryId: "cat-calc",
+            name: "Giới hạn & Liên tục",
+          },
+          {
+            id: "sub-deriv",
+            categoryId: "cat-calc",
+            name: "Đạo hàm & Ứng dụng",
+          },
+          { id: "sub-plane", categoryId: "cat-geom", name: "Hình học phẳng" },
+          {
+            id: "sub-condprob",
+            categoryId: "cat-prob",
+            name: "Biến cố & Xác suất có điều kiện",
+          },
+        ],
+        items: [
+          {
+            id: "item-calc-1",
+            subtopicId: "sub-deriv",
+            type: "theory",
+            title: "Định nghĩa đạo hàm và Ý nghĩa hình học",
+            tags: ["đạo hàm", "nền tảng", "tiếp tuyến"],
+            content: `Cho hàm số $y = f(x)$ xác định trên khoảng $(a; b)$ và $x_0 \\in (a; b)$. Nếu tồn tại giới hạn hữu hạn:
+$$f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$$
+thì giới hạn đó được gọi là **đạo hàm** của hàm số $f$ tại điểm $x_0$.
+
+## Ý nghĩa hình học
+Đạo hàm $f'(x_0)$ là **hệ số góc của tiếp tuyến** của đồ thị hàm số $y = f(x)$ tại điểm $M_0(x_0; f(x_0))$. Phương trình tiếp tuyến có dạng:
+$$y = f'(x_0)(x - x_0) + f(x_0)$$
+
+## Quy tắc tính đạo hàm thường dùng
+- $(u \\pm v)' = u' \\pm v'$
+- $(u \\cdot v)' = u'v + uv'$
+- $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$ với $v(x) \\neq 0$
+- Đạo hàm hàm hợp: $\\bigl(f(u(x))\\bigr)' = f'(u(x)) \\cdot u'(x)$
+
+> **Lưu ý:** Một hàm số có đạo hàm tại $x_0$ thì **liên tục** tại $x_0$, nhưng chiều ngược lại không nhất thiết đúng (ví dụ hàm $y = |x|$ tại $x_0 = 0$).
+
+Xem thêm bài tập áp dụng: [[Tiếp tuyến đồ thị hàm phân thức bậc nhất]].`,
+            answer: "",
+            solution: "",
+            images: [],
+            solutionImages: [],
+          },
+          {
+            id: "item-calc-2",
+            subtopicId: "sub-limit",
+            type: "question",
+            title: "Tính giới hạn dạng vô định $\\frac{0}{0}$ chứa căn thức",
+            tags: ["giới hạn", "nhân liên hợp", "căn thức"],
+            content: `Tính giới hạn sau:
+$$L = \\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - \\sqrt[3]{1 + 3x}}{x^2}$$`,
+            answer: "$L = \\frac{1}{2}$",
+            solution: `Ta thêm bớt $1 + x$ vào tử số để khử bậc nhất (hoặc dùng khai triển Taylor quanh $x = 0$):
+
+### Cách 1: Thêm bớt và nhân liên hợp
+$$L = \\lim_{x \\to 0} \\frac{\\bigl(\\sqrt{1 + 2x} - 1 - x\\bigr) - \\bigl(\\sqrt[3]{1 + 3x} - 1 - x\\bigr)}{x^2}$$
+
+Xét từng giới hạn thành phần:
+- $\\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - (1 + x)}{x^2} = \\lim_{x \\to 0} \\frac{(1 + 2x) - (1 + 2x + x^2)}{x^2(\\sqrt{1 + 2x} + 1 + x)} = \\lim_{x \\to 0} \\frac{-1}{\\sqrt{1 + 2x} + 1 + x} = -\\frac{1}{2}.$
+- Với $\\sqrt[3]{1 + 3x}$, khai triển Newton đến bậc $x^2$:
+$$\\sqrt[3]{1 + 3x} = 1 + x - x^2 + o(x^2) \\implies \\lim_{x \\to 0} \\frac{\\sqrt[3]{1 + 3x} - 1 - x}{x^2} = -1.$$
+
+Do đó:
+$$L = -\\frac{1}{2} - (-1) = \\frac{1}{2}.$$`,
+            images: [],
+            solutionImages: [],
+          },
+          {
+            id: "item-calc-3",
+            subtopicId: "sub-deriv",
+            type: "question",
+            title: "Tiếp tuyến đồ thị hàm phân thức bậc nhất",
+            tags: ["đạo hàm", "tiếp tuyến", "hàm phân thức"],
+            content: `Cho hàm số $(C): y = \\frac{2x - 1}{x + 1}$. Tìm phương trình các tiếp tuyến của $(C)$ song song với đường thẳng $d: y = 3x + 2026$.`,
+            answer: "$y = 3x - 1$ và $y = 3x + 11$",
+            solution: `Tập xác định: $D = \\mathbb{R} \\setminus \\{-1\\}$.
+
+Đạo hàm của hàm số:
+$$y' = \\frac{2 \\cdot 1 - (-1) \\cdot 1}{(x + 1)^2} = \\frac{3}{(x + 1)^2}.$$
+
+Vì tiếp tuyến song song với $d: y = 3x + 2026$ nên có hệ số góc $k = 3$:
+$$\\frac{3}{(x_0 + 1)^2} = 3 \\iff (x_0 + 1)^2 = 1 \\iff \\left[\\begin{array}{l} x_0 = 0 \\\\ x_0 = -2 \\end{array}\\right.$$
+
+- Với $x_0 = 0 \\implies y_0 = -1$. Tiếp tuyến: $y = 3(x - 0) - 1 = 3x - 1$. *(Không trùng với $d$)*
+- Với $x_0 = -2 \\implies y_0 = 5$. Tiếp tuyến: $y = 3(x + 2) + 5 = 3x + 11$. *(Không trùng với $d$)*
+
+Vậy có hai tiếp tuyến thỏa mãn là $y = 3x - 1$ và $y = 3x + 11$.`,
+            images: [],
+            solutionImages: [],
+          },
+          {
+            id: "item-geom-1",
+            subtopicId: "sub-plane",
+            type: "theory",
+            title: "Phương tích và Trục đẳng phương",
+            tags: ["đường tròn", "phương tích", "trục đẳng phương"],
+            content: `Cho đường tròn $(O; R)$ và điểm $M$ trong mặt phẳng. Qua $M$ kẻ cát tuyến bất kỳ cắt $(O)$ tại $A, B$. Đại lượng:
+$$\\mathcal{P}_{M/(O)} = \\overline{MA} \\cdot \\overline{MB} = OM^2 - R^2$$
+không phụ thuộc vào cát tuyến và gọi là **phương tích của điểm $M$ đối với $(O)$**.
+
+## Hệ quả thường gặp
+1. Nếu $M$ nằm ngoài $(O)$ và $MT$ là tiếp tuyến thì $\\mathcal{P}_{M/(O)} = MT^2$.
+2. Bốn điểm $A, B, C, D$ (không thẳng hàng) đồng viên khi và chỉ khi giao điểm $P$ của $AB$ và $CD$ thỏa mãn $\\overline{PA} \\cdot \\overline{PB} = \\overline{PC} \\cdot \\overline{PD}$.
+3. **Trục đẳng phương** của hai đường tròn không đồng tâm $(O_1), (O_2)$ là đường thẳng vuông góc với $O_1O_2$.`,
+            answer: "",
+            solution: "",
+            images: [],
+            solutionImages: [],
+          },
+          {
+            id: "item-geom-2",
+            subtopicId: "sub-plane",
+            type: "question",
+            title: "Chứng minh hai tiếp tuyến cùng đi qua tâm đẳng phương",
+            tags: ["phương tích", "cát tuyến", "hình học phẳng"],
+            content: `Từ điểm $M$ nằm ngoài đường tròn $(O)$, kẻ tiếp tuyến $MT$ ($T$ là tiếp điểm) và cát tuyến $MAB$ sao cho $MA = 4$, $MB = 9$. Tính độ dài đoạn thẳng $MT$.`,
+            answer: "$MT = 6$",
+            solution: `Theo tính chất phương tích của điểm $M$ đối với đường tròn $(O)$:
+$$MT^2 = MA \\cdot MB = 4 \\cdot 9 = 36.$$
+Vì $MT > 0$ nên $MT = 6$.`,
+            images: [],
+            solutionImages: [],
+          },
+          {
+            id: "item-prob-1",
+            subtopicId: "sub-condprob",
+            type: "question",
+            title: "Xác suất có điều kiện trong bài toán chọn bi",
+            tags: ["xác suất có điều kiện", "công thức Bayes"],
+            content: `Một hộp có $5$ bi đỏ và $3$ bi xanh. Lấy ngẫu nhiên lần lượt hai bi không hoàn lại. Biết rằng viên bi thứ hai lấy ra là bi đỏ, tính xác suất để viên bi thứ nhất cũng là bi đỏ.`,
+            answer: "$\\frac{4}{7}$",
+            solution: `Gọi $A$ là biến cố "bi thứ nhất màu đỏ" và $B$ là biến cố "bi thứ hai màu đỏ".
+
+Ta cần tính $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$:
+- $P(A \\cap B) = \\frac{5}{8} \\cdot \\frac{4}{7} = \\frac{20}{56}$.
+- Theo công thức xác suất toàn phần:
+$$P(B) = P(A)P(B \\mid A) + P(\\bar{A})P(B \\mid \\bar{A}) = \\frac{5}{8} \\cdot \\frac{4}{7} + \\frac{3}{8} \\cdot \\frac{5}{7} = \\frac{35}{56} = \\frac{5}{8}.$$
+
+Vậy:
+$$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
+            images: [],
+            solutionImages: [],
+          },
+        ],
+      };
+
+      // Global App State
+      let state = {
+        data: { categories: [], subtopics: [], items: [] },
+        completedIds: new Set(),
+        mainTab: "study", // 'study' | 'questions'
+        selectedItemId: null,
+        expandedCatIds: new Set(),
+        expandedSubIds: new Set(),
+        qStatusFilter: "all", // 'all' | 'todo' | 'done'
+        showSolution: false,
+        showTags: false,
+        // Auth & Sync state
+        auth: {
+          mode: "none", // 'none' | 'local' | 'github'
+          token: "",
+          repo: "",
+          branch: "main",
+          path: "data.json",
+          username: "",
+          sha: "",
+        },
+        hasUnsavedChanges: false,
+        // Obsidian Editor state
+        isEditing: false,
+        editorViewMode: "split", // 'write' | 'split' | 'preview'
+        draft: null,
+        lastFocusedTextareaId: "editorContentArea",
+        linkModalTab: "internal",
+      };
+
+      // ==================== INITIALIZATION ====================
+      document.addEventListener("DOMContentLoaded", () => {
+        loadLocalState();
+        document
+          .getElementById("mobileMenuBtn")
+          .addEventListener("click", () => toggleMobileSidebar(true));
+
+        // Event delegation for lightbox images (supports both reader & live preview)
+        document.addEventListener("click", (e) => {
+          const img = e.target.closest("img[data-lightbox-index]");
+          if (!img) return;
+          const idx = Number(img.dataset.lightboxIndex);
+          const scope = img.dataset.lightboxScope || "img";
+          const sourceObj =
+            state.isEditing && state.draft
+              ? state.draft
+              : state.data.items.find((i) => i.id === state.selectedItemId);
+          if (!sourceObj) return;
+          const list =
+            scope === "solimg" ? sourceObj.solutionImages : sourceObj.images;
+          const imgObj = list && list[idx];
+          if (imgObj && isSafeImageSrc(imgObj.dataUrl)) {
+            openLightbox(imgObj.dataUrl, imgObj.caption || "");
+          }
+        });
+
+        // Close lightbox & modals with Escape key
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeLightbox();
+            closeLoginModal();
+            closeLinkModal();
+            closeCategoryModal();
+            closeSubtopicModal();
+          }
+        });
+
+        // Expand all categories & subtopics by default
+        state.data.categories.forEach((c) => state.expandedCatIds.add(c.id));
+        state.data.subtopics.forEach((s) => state.expandedSubIds.add(s.id));
+
+        if (state.data.items.length > 0) {
+          state.selectedItemId = state.data.items[0].id;
+        }
+
+        renderHeaderAuth();
+        populateQuestionFilters();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+      });
+
+      function loadLocalState() {
+        try {
+          const rawData = localStorage.getItem(DATA_STORAGE_KEY);
+          if (rawData) {
+            const parsed = JSON.parse(rawData);
+            if (
+              parsed &&
+              Array.isArray(parsed.categories) &&
+              Array.isArray(parsed.subtopics) &&
+              Array.isArray(parsed.items)
+            ) {
+              state.data = parsed;
+            } else {
+              state.data = structuredClone(DEFAULT_DATA);
+            }
+          } else {
+            state.data = structuredClone(DEFAULT_DATA);
+          }
+        } catch (e) {
+          state.data = structuredClone(DEFAULT_DATA);
+        }
+
+        try {
+          const rawDone = localStorage.getItem(DONE_STORAGE_KEY);
+          if (rawDone) state.completedIds = new Set(JSON.parse(rawDone));
+        } catch (e) {}
+
+        try {
+          const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY);
+          if (rawAuth) {
+            const parsedAuth = JSON.parse(rawAuth);
+            if (parsedAuth && parsedAuth.mode)
+              state.auth = { ...state.auth, ...parsedAuth };
+          }
+        } catch (e) {}
+      }
+
+      function saveDataLocally(markDirty = true) {
+        try {
+          localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state.data));
+        } catch (e) {
+          showToast(
+            "Cảnh báo: Bộ nhớ trình duyệt gần đầy. Hãy nén bớt ảnh hoặc lưu lên GitHub.",
+          );
+        }
+        if (markDirty) {
+          state.hasUnsavedChanges = true;
+          renderHeaderAuth();
+        }
+      }
+
+      function saveCompletedLocally() {
+        try {
+          localStorage.setItem(
+            DONE_STORAGE_KEY,
+            JSON.stringify([...state.completedIds]),
+          );
+        } catch (e) {}
+      }
+
+      function isEditor() {
+        return state.auth.mode === "local" || state.auth.mode === "github";
+      }
+
+      // ==================== HEADER & GITHUB AUTH ====================
+      function renderHeaderAuth() {
+        const area = document.getElementById("headerAuthArea");
+        const studyActions = document.getElementById("studyEditorActions");
+        const qQuickAdd = document.getElementById("qQuickAddBtn");
+
+        if (isEditor()) {
+          studyActions.classList.remove("hidden");
+          qQuickAdd.classList.remove("hidden");
+          const label =
+            state.auth.mode === "github"
+              ? `@${escapeHtml(state.auth.username || "github")}`
+              : "Chế độ thử (Local)";
+
+          const syncBtn =
+            state.auth.mode === "github"
+              ? `<button onclick="pushToGitHub()" class="text-xs font-medium px-3 py-1.5 rounded ${state.hasUnsavedChanges ? "bg-burgundy text-white hover:bg-burgundyDark" : "border border-borderWarm bg-white text-ink hover:bg-sidebar"} transition-colors whitespace-nowrap">
+              ${state.hasUnsavedChanges ? "● Lưu lên GitHub" : "Đã đồng bộ"}
+            </button>`
+              : state.hasUnsavedChanges
+                ? `<span class="hidden sm:inline text-[11px] text-burgundy font-medium">● Đã lưu Local</span>`
+                : "";
+
+          area.innerHTML = `
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted bg-sidebar border border-borderWarm rounded px-2.5 py-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${label}
+          </span>
+          ${syncBtn}
+          <button onclick="logoutEditor()" class="text-xs font-medium px-2.5 py-1.5 rounded border border-borderWarm bg-white text-inkMuted hover:text-burgundy hover:border-burgundy/40 transition-colors whitespace-nowrap">
+            Đăng xuất
+          </button>
+        `;
+        } else {
+          studyActions.classList.add("hidden");
+          qQuickAdd.classList.add("hidden");
+          area.innerHTML = `
+          <button onclick="openLoginModal()" class="text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded border border-burgundy/40 bg-burgundyLight text-burgundy hover:bg-burgundy hover:text-white transition-colors whitespace-nowrap">
+            Đăng nhập chỉnh sửa
+          </button>
+        `;
+        }
+      }
+
+      function openLoginModal() {
+        document.getElementById("loginError").classList.add("hidden");
+        if (state.auth.repo)
+          document.getElementById("ghRepoInput").value = state.auth.repo;
+        if (state.auth.branch)
+          document.getElementById("ghBranchInput").value = state.auth.branch;
+        if (state.auth.path)
+          document.getElementById("ghPathInput").value = state.auth.path;
+        document.getElementById("loginModal").classList.remove("hidden");
+      }
+
+      function closeLoginModal() {
+        document.getElementById("loginModal").classList.add("hidden");
+      }
+
+      function enableLocalDemoEditor() {
+        state.auth = { ...state.auth, mode: "local", username: "local" };
+        localStorage.setItem(
+          AUTH_STORAGE_KEY,
+          JSON.stringify({ mode: "local" }),
+        );
+        closeLoginModal();
+        renderHeaderAuth();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã bật chế độ chỉnh sửa thử (dữ liệu lưu tại trình duyệt).");
+      }
+
+      async function handleGithubLogin(e) {
+        e.preventDefault();
+        const token = document.getElementById("ghTokenInput").value.trim();
+        const repo = document.getElementById("ghRepoInput").value.trim();
+        const branch =
+          document.getElementById("ghBranchInput").value.trim() || "main";
+        const path =
+          document.getElementById("ghPathInput").value.trim() || "data.json";
+        const errBox = document.getElementById("loginError");
+        const submitBtn = document.getElementById("ghLoginSubmitBtn");
+
+        errBox.classList.add("hidden");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang xác thực...";
+
+        try {
+          const res = await fetch("https://api.github.com/user", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+            },
+          });
+          if (!res.ok) throw new Error("Token không hợp lệ hoặc đã hết hạn.");
+          const user = await res.json();
+
+          // Try loading existing data.json from repository
+          let sha = "";
+          const contentUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+          const fileRes = await fetch(contentUrl, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+            },
+          });
+          if (fileRes.ok) {
+            const fileJson = await fileRes.json();
+            sha = fileJson.sha || "";
+            const decoded = decodeBase64UTF8(
+              fileJson.content.replace(/\n/g, ""),
+            );
+            const remoteData = JSON.parse(decoded);
+            if (remoteData && Array.isArray(remoteData.categories)) {
+              state.data = remoteData;
+              state.data.categories.forEach((c) =>
+                state.expandedCatIds.add(c.id),
+              );
+              state.data.subtopics.forEach((s) =>
+                state.expandedSubIds.add(s.id),
+              );
+              if (state.data.items.length > 0)
+                state.selectedItemId = state.data.items[0].id;
+              saveDataLocally(false);
+            }
+          }
+
+          state.auth = {
+            mode: "github",
+            token,
+            repo,
+            branch,
+            path,
+            username: user.login,
+            sha,
+          };
+          state.hasUnsavedChanges = false;
+          localStorage.setItem(
+            AUTH_STORAGE_KEY,
+            JSON.stringify({
+              mode: "github",
+              token,
+              repo,
+              branch,
+              path,
+              username: user.login,
+              sha,
+            }),
+          );
+
+          closeLoginModal();
+          renderHeaderAuth();
+          populateQuestionFilters();
+          renderStudySidebar();
+          renderQuestionsSidebar();
+          renderMainCanvas();
+          showToast(`Đăng nhập GitHub thành công: @${user.login}`);
+        } catch (err) {
+          errBox.textContent =
+            err.message || "Không thể kết nối tới GitHub API.";
+          errBox.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Xác thực & Đăng nhập";
+        }
+      }
+
+      async function pushToGitHub() {
+        if (state.auth.mode !== "github") return;
+        const { token, repo, branch, path } = state.auth;
+        const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+
+        try {
+          showToast("Đang lưu lên GitHub...");
+          let sha = state.auth.sha;
+          const getRes = await fetch(
+            `${url}?ref=${encodeURIComponent(branch)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/vnd.github+json",
+              },
+            },
+          );
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+
+          const body = {
+            message: `Cập nhật Thư viện toán học (${new Date().toLocaleString("vi-VN")})`,
+            content: encodeBase64UTF8(JSON.stringify(state.data, null, 2)),
+            branch,
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetch(url, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+          });
+
+          if (!putRes.ok) {
+            const errText = await putRes.text();
+            throw new Error(`Lưu thất bại (${putRes.status}): ${errText}`);
+          }
+          const putJson = await putRes.json();
+          state.auth.sha = putJson.content?.sha || sha;
+          state.hasUnsavedChanges = false;
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.auth));
+          renderHeaderAuth();
+          showToast("Đã đồng bộ dữ liệu lên GitHub thành công!");
+        } catch (err) {
+          showToast(err.message || "Lỗi khi lưu lên GitHub.");
+        }
+      }
+
+      function logoutEditor() {
+        state.isEditing = false;
+        state.draft = null;
+        state.auth = {
+          mode: "none",
+          token: "",
+          repo: "",
+          branch: "main",
+          path: "data.json",
+          username: "",
+          sha: "",
+        };
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        renderHeaderAuth();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã thoát chế độ chỉnh sửa.");
+      }
+
+      function encodeBase64UTF8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      }
+
+      function decodeBase64UTF8(b64) {
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      // ==================== NAVIGATION & TABS ====================
+      function goHome() {
+        state.isEditing = false;
+        state.draft = null;
+        if (state.data.items.length > 0)
+          state.selectedItemId = state.data.items[0].id;
+        renderMainCanvas();
+      }
+
+      function toggleMobileSidebar(open) {
+        const sb = document.getElementById("sidebar");
+        const bd = document.getElementById("sidebarBackdrop");
+        if (open) {
+          sb.classList.remove("-translate-x-full");
+          bd.classList.remove("hidden");
+        } else {
+          sb.classList.add("-translate-x-full");
+          bd.classList.add("hidden");
+        }
+      }
+
+      function switchMainTab(tab) {
+        state.mainTab = tab;
+        const studyBtn = document.getElementById("tabStudyBtn");
+        const qBtn = document.getElementById("tabQuestionsBtn");
+        const studyPane = document.getElementById("sidebarStudyPane");
+        const qPane = document.getElementById("sidebarQuestionsPane");
+
+        if (tab === "study") {
+          studyBtn.className =
+            "flex-1 py-3 text-sm font-medium text-center border-b-2 border-burgundy text-burgundy transition-colors";
+          qBtn.className =
+            "flex-1 py-3 text-sm font-medium text-center border-b-2 border-transparent text-inkMuted hover:text-ink transition-colors";
+          studyPane.classList.remove("hidden");
+          qPane.classList.add("hidden");
+          renderStudySidebar();
+        } else {
+          qBtn.className =
+            "flex-1 py-3 text-sm font-medium text-center border-b-2 border-burgundy text-burgundy transition-colors";
+          studyBtn.className =
+            "flex-1 py-3 text-sm font-medium text-center border-b-2 border-transparent text-inkMuted hover:text-ink transition-colors";
+          qPane.classList.remove("hidden");
+          studyPane.classList.add("hidden");
+          populateQuestionFilters();
+          renderQuestionsSidebar();
+        }
+      }
+
+      function selectItem(id) {
+        state.isEditing = false;
+        state.draft = null;
+        state.selectedItemId = id;
+        state.showSolution = false;
+        state.showTags = false;
+        const item = state.data.items.find((i) => i.id === id);
+        if (item) {
+          state.expandedSubIds.add(item.subtopicId);
+          const sub = state.data.subtopics.find(
+            (s) => s.id === item.subtopicId,
+          );
+          if (sub) state.expandedCatIds.add(sub.categoryId);
+        }
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        document.getElementById("mainCanvas").scrollTop = 0;
+        toggleMobileSidebar(false);
+      }
+
+      function toggleCat(catId) {
+        if (state.expandedCatIds.has(catId)) state.expandedCatIds.delete(catId);
+        else state.expandedCatIds.add(catId);
+        renderStudySidebar();
+      }
+
+      function toggleSub(subId) {
+        if (state.expandedSubIds.has(subId)) state.expandedSubIds.delete(subId);
+        else state.expandedSubIds.add(subId);
+        renderStudySidebar();
+      }
+
+      // ==================== SIDEBAR 1: NỘI DUNG HỌC (TREE) ====================
+      function renderStudySidebar() {
+        const container = document.getElementById("studyTreeContainer");
+        const query = document
+          .getElementById("studySearchInput")
+          .value.trim()
+          .toLowerCase();
+        const editorMode = isEditor();
+
+        if (state.data.categories.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-inkMuted">Chưa có chủ đề nào.</div>`;
+          return;
+        }
+
+        let html = "";
+        for (const cat of state.data.categories) {
+          const subs = state.data.subtopics.filter(
+            (s) => s.categoryId === cat.id,
+          );
+          const catMatches = !query || cat.name.toLowerCase().includes(query);
+          const visibleSubs = subs.filter((s) => {
+            const items = state.data.items.filter((i) => i.subtopicId === s.id);
+            if (!query || catMatches || s.name.toLowerCase().includes(query))
+              return true;
+            return items.some((i) =>
+              (i.title + " " + i.content + " " + (i.tags || []).join(" "))
+                .toLowerCase()
+                .includes(query),
+            );
+          });
+
+          if (query && !catMatches && visibleSubs.length === 0) continue;
+
+          const isCatOpen = state.expandedCatIds.has(cat.id) || Boolean(query);
+
+          html += `
+          <div class="border-b border-borderWarm/70">
+            <div class="flex items-center justify-between px-3 py-2.5 hover:bg-activeItem/50 transition-colors">
+              <button onclick="toggleCat('${cat.id}')" class="flex-1 flex items-center gap-2 text-left min-w-0">
+                <svg class="w-3.5 h-3.5 text-inkMuted shrink-0 transition-transform ${isCatOpen ? "rotate-90" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <span class="font-serif font-bold text-sm text-ink truncate">${escapeHtml(cat.name)}</span>
+              </button>
+              ${
+                editorMode
+                  ? `
+                <div class="flex items-center gap-1 shrink-0 pl-1">
+                  <button onclick="openSubtopicModal(null, '${cat.id}')" title="Thêm chủ đề con" class="text-[11px] px-1.5 py-0.5 rounded text-burgundy hover:bg-burgundyLight">+Con</button>
+                  <button onclick="openCategoryModal('${cat.id}')" title="Sửa chủ đề lớn" class="text-[11px] px-1 text-inkMuted hover:text-ink">Sửa</button>
+                  <button onclick="deleteCategory('${cat.id}')" title="Xóa" class="text-[11px] px-1 text-inkMuted hover:text-red-700">&times;</button>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+        `;
+
+          if (isCatOpen) {
+            html += `<div class="pb-1.5 pl-4 pr-1 space-y-0.5">`;
+            if (visibleSubs.length === 0) {
+              html += `<div class="px-3 py-1.5 text-[11px] italic text-inkMuted">Chưa có chủ đề con</div>`;
+            }
+            for (const sub of visibleSubs) {
+              const subItems = state.data.items.filter((i) => {
+                if (i.subtopicId !== sub.id) return false;
+                if (
+                  !query ||
+                  catMatches ||
+                  sub.name.toLowerCase().includes(query)
+                )
+                  return true;
+                return (
+                  i.title +
+                  " " +
+                  i.content +
+                  " " +
+                  (i.tags || []).join(" ")
+                )
+                  .toLowerCase()
+                  .includes(query);
+              });
+              const isSubOpen =
+                state.expandedSubIds.has(sub.id) || Boolean(query);
+
+              html += `
+              <div>
+                <div class="flex items-center justify-between px-2 py-1.5 rounded hover:bg-activeItem/50 transition-colors">
+                  <button onclick="toggleSub('${sub.id}')" class="flex-1 flex items-center gap-1.5 text-left min-w-0">
+                    <svg class="w-3 h-3 text-inkMuted shrink-0 transition-transform ${isSubOpen ? "rotate-90" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                    <span class="text-xs font-semibold text-ink/90 truncate">${escapeHtml(sub.name)}</span>
+                  </button>
+                  ${
+                    editorMode
+                      ? `
+                    <div class="flex items-center gap-1 shrink-0 pl-1">
+                      <button onclick="startNewItem('theory', '${sub.id}')" title="Thêm lý thuyết" class="text-[10px] px-1 rounded text-stone-700 hover:bg-white">+LT</button>
+                      <button onclick="startNewItem('question', '${sub.id}')" title="Thêm bài tập" class="text-[10px] px-1 rounded text-burgundy hover:bg-burgundyLight">+BT</button>
+                      <button onclick="openSubtopicModal('${sub.id}')" title="Sửa" class="text-[10px] px-1 text-inkMuted hover:text-ink">Sửa</button>
+                      <button onclick="deleteSubtopic('${sub.id}')" title="Xóa" class="text-[10px] px-1 text-inkMuted hover:text-red-700">&times;</button>
+                    </div>
+                  `
+                      : `<span class="text-[10px] text-inkMuted pr-1">${subItems.length}</span>`
+                  }
+                </div>
+            `;
+
+              if (isSubOpen) {
+                html += `<div class="ml-4 pl-2 border-l border-borderWarm/80 space-y-0.5 py-0.5">`;
+                for (const item of subItems) {
+                  const isActive =
+                    item.id === state.selectedItemId && !state.isEditing;
+                  const isDone =
+                    item.type === "question" && state.completedIds.has(item.id);
+                  const badge =
+                    item.type === "theory"
+                      ? `<span class="text-[9px] uppercase tracking-wider px-1 py-0.5 rounded bg-white/80 border border-borderWarm text-inkMuted shrink-0">LT</span>`
+                      : `<span class="text-[9px] uppercase tracking-wider px-1 py-0.5 rounded ${isDone ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-burgundyLight border-burgundy/25 text-burgundy"} border shrink-0">${isDone ? "✓ BT" : "BT"}</span>`;
+
+                  html += `
+                  <button onclick="selectItem('${item.id}')"
+                    class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded text-left transition-colors ${isActive ? "bg-activeItem text-burgundy font-medium" : "text-ink hover:bg-activeItem/50"}">
+                    <span class="text-xs truncate leading-snug">${escapeHtml(item.title)}</span>
+                    ${badge}
+                  </button>
+                `;
+                }
+                html += `</div>`;
+              }
+              html += `</div>`;
+            }
+            html += `</div>`;
+          }
+          html += `</div>`;
+        }
+
+        container.innerHTML =
+          html ||
+          `<div class="p-6 text-center text-xs text-inkMuted">Không tìm thấy kết quả phù hợp.</div>`;
+      }
+
+      // ==================== SIDEBAR 2: CÂU HỎI (DEDICATED BANK) ====================
+      function populateQuestionFilters() {
+        const catSel = document.getElementById("qCatFilter");
+        const prevCat = catSel.value;
+        catSel.innerHTML =
+          `<option value="all">Tất cả</option>` +
+          state.data.categories
+            .map(
+              (c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`,
+            )
+            .join("");
+        catSel.value = state.data.categories.some((c) => c.id === prevCat)
+          ? prevCat
+          : "all";
+        onQCatFilterChange(false);
+      }
+
+      function onQCatFilterChange(doRender = true) {
+        const catId = document.getElementById("qCatFilter").value;
+        const subSel = document.getElementById("qSubFilter");
+        const subs =
+          catId === "all"
+            ? state.data.subtopics
+            : state.data.subtopics.filter((s) => s.categoryId === catId);
+        subSel.innerHTML =
+          `<option value="all">Tất cả</option>` +
+          subs
+            .map(
+              (s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`,
+            )
+            .join("");
+        if (doRender) renderQuestionsSidebar();
+      }
+
+      function setQuestionStatusFilter(status) {
+        state.qStatusFilter = status;
+        const allBtn = document.getElementById("statusBtnAll");
+        const todoBtn = document.getElementById("statusBtnTodo");
+        const doneBtn = document.getElementById("statusBtnDone");
+        const active =
+          "py-1.5 text-xs font-medium bg-burgundy text-white transition-colors";
+        const inactive =
+          "py-1.5 text-xs font-medium text-inkMuted hover:bg-sidebar transition-colors";
+
+        allBtn.className = status === "all" ? active : inactive;
+        todoBtn.className =
+          (status === "todo" ? active : inactive) +
+          " border-l border-borderWarm";
+        doneBtn.className =
+          (status === "done" ? active : inactive) +
+          " border-l border-borderWarm";
+        renderQuestionsSidebar();
+      }
+
+      function renderQuestionsSidebar() {
+        const container = document.getElementById("questionsListContainer");
+        const query = document
+          .getElementById("qSearchInput")
+          .value.trim()
+          .toLowerCase();
+        const catId = document.getElementById("qCatFilter").value;
+        const subId = document.getElementById("qSubFilter").value;
+
+        const filtered = state.data.items.filter((item) => {
+          if (item.type !== "question") return false;
+          const sub = state.data.subtopics.find(
+            (s) => s.id === item.subtopicId,
+          );
+          if (catId !== "all" && (!sub || sub.categoryId !== catId))
+            return false;
+          if (subId !== "all" && item.subtopicId !== subId) return false;
+          const isDone = state.completedIds.has(item.id);
+          if (state.qStatusFilter === "done" && !isDone) return false;
+          if (state.qStatusFilter === "todo" && isDone) return false;
+          if (query) {
+            const hay = (
+              item.title +
+              " " +
+              item.content +
+              " " +
+              (item.tags || []).join(" ")
+            ).toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("qCountText").textContent =
+          `${filtered.length} câu hỏi`;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-inkMuted">Không có câu hỏi nào phù hợp bộ lọc.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((item) => {
+            const isActive =
+              item.id === state.selectedItemId && !state.isEditing;
+            const isDone = state.completedIds.has(item.id);
+            const sub = state.data.subtopics.find(
+              (s) => s.id === item.subtopicId,
+            );
+            const cat = sub
+              ? state.data.categories.find((c) => c.id === sub.categoryId)
+              : null;
+            return `
+          <button onclick="selectItem('${item.id}')"
+            class="w-full text-left px-4 py-3 border-b border-borderWarm/70 transition-colors ${isActive ? "bg-activeItem" : "hover:bg-activeItem/50"}">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <h4 class="text-sm font-semibold leading-snug ${isActive ? "text-burgundy" : "text-ink"}">${escapeHtml(item.title)}</h4>
+              <span class="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded border ${isDone ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-borderWarm bg-white text-inkMuted"}">
+                ${isDone ? "✓ Đã làm" : "Chưa làm"}
+              </span>
+            </div>
+            <div class="text-[11px] text-inkMuted truncate">${escapeHtml(cat ? cat.name : "")}${sub ? " / " + escapeHtml(sub.name) : ""}</div>
+          </button>
+        `;
+          })
+          .join("");
+      }
+
+      // ==================== MAIN CANVAS: READER OR OBSIDIAN EDITOR ====================
+      function renderMainCanvas() {
+        if (state.isEditing && state.draft) {
+          renderObsidianEditor();
+        } else {
+          renderReader();
+        }
+      }
+
+      function renderReader() {
+        const container = document.getElementById("canvasContainer");
+        const item = state.data.items.find(
+          (i) => i.id === state.selectedItemId,
+        );
+
+        if (!item) {
+          container.innerHTML = `
+          <div class="py-24 text-center space-y-4">
+            <p class="font-serif text-xl text-inkMuted">Chọn một bài viết hoặc câu hỏi ở cột bên trái để bắt đầu.</p>
+            ${isEditor() ? `<button onclick="startNewItem('question')" class="text-sm font-medium px-4 py-2 rounded bg-burgundy text-white hover:bg-burgundyDark">+ Soạn câu hỏi mới</button>` : ""}
+          </div>
+        `;
+          return;
+        }
+
+        const sub = state.data.subtopics.find((s) => s.id === item.subtopicId);
+        const cat = sub
+          ? state.data.categories.find((c) => c.id === sub.categoryId)
+          : null;
+        const isDone = state.completedIds.has(item.id);
+        const tags = item.tags || [];
+
+        const tagsHtml =
+          tags.length > 0
+            ? state.showTags
+              ? `<div class="flex flex-wrap items-center gap-2 mt-4">
+              <button onclick="state.showTags=false;renderReader();" class="text-xs italic font-medium px-3 py-1 rounded-full border border-burgundy/40 text-burgundy bg-burgundyLight">Ẩn thẻ</button>
+              ${tags.map((t) => `<span class="text-xs px-2.5 py-1 rounded-full border border-borderWarm bg-white text-inkMuted">${escapeHtml(t)}</span>`).join("")}
+            </div>`
+              : `<div class="mt-4">
+              <button onclick="state.showTags=true;renderReader();" class="text-xs italic font-medium px-3 py-1 rounded-full border border-burgundy/40 text-burgundy bg-burgundyLight hover:bg-burgundy/10">Hiện thẻ (${tags.length})</button>
+            </div>`
+            : "";
+
+        const renderContentWithImages = (text, images, prefix) => {
+          const usedIndices = new Set();
+          const parsedHtml = parseMarkdown(text, {
+            images: images || [],
+            prefix,
+            usedIndices,
+          });
+          const leftover = (images || [])
+            .map((img, i) => ({ img, num: i + 1 }))
+            .filter(
+              (x) => !usedIndices.has(x.num) && isSafeImageSrc(x.img?.dataUrl),
+            );
+          const galleryHtml =
+            leftover.length > 0
+              ? `
+          <div class="my-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${leftover
+              .map(
+                ({ img, num }) => `
+              <figure class="bg-white border border-borderWarm rounded p-2 shadow-sm">
+                <img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.caption || "Hình minh họa")}"
+                  data-lightbox-index="${num - 1}"
+                  data-lightbox-scope="${escapeHtml(prefix)}"
+                  class="w-full max-h-72 object-contain rounded cursor-zoom-in mx-auto">
+                ${img.caption ? `<figcaption class="mt-1.5 text-center text-xs font-serif italic text-inkMuted">${escapeHtml(img.caption)}</figcaption>` : ""}
+              </figure>
+            `,
+              )
+              .join("")}
+          </div>
+        `
+              : "";
+          return parsedHtml + galleryHtml;
+        };
+
+        let bodyHtml = "";
+        if (item.type === "theory") {
+          bodyHtml = `
+          <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-inkMuted mb-3">Bài viết lý thuyết</div>
+          <div class="math-prose">${renderContentWithImages(item.content, item.images, "img")}</div>
+        `;
+        } else {
+          bodyHtml = `
+          <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-inkMuted mb-3">Đề bài</div>
+          <div class="math-prose">${renderContentWithImages(item.content, item.images, "img")}</div>
+
+          <!-- Problem Actions: Mark Completed & Reveal Answer/Solution -->
+          <div class="mt-8 flex flex-wrap items-center gap-3 pt-5 border-t border-borderWarm">
+            <button onclick="toggleCompleted('${item.id}')"
+              class="px-4 py-2.5 text-sm font-medium rounded border transition-colors ${isDone ? "border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100" : "border-borderWarm bg-white text-ink hover:bg-sidebar"}">
+              ${isDone ? "✓ Đã hoàn thành" : "Đánh dấu đã làm"}
+            </button>
+
+            <button onclick="state.showSolution=!state.showSolution;renderReader();"
+              class="px-5 py-2.5 text-sm font-medium rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors">
+              ${state.showSolution ? "Ẩn đáp án &amp; lời giải" : "Hiện đáp án &amp; lời giải"}
+            </button>
+          </div>
+
+          ${
+            state.showSolution
+              ? `
+            <div class="reveal-panel mt-6 p-6 rounded-md bg-sidebar/75 border border-borderWarm space-y-4">
+              ${
+                item.answer
+                  ? `
+                <div class="pb-3 border-b border-borderWarm">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-burgundy mb-1">Đáp án</div>
+                  <div class="math-prose font-medium">${parseMarkdown(item.answer)}</div>
+                </div>
+              `
+                  : ""
+              }
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-burgundy mb-2">Lời giải chi tiết</div>
+                <div class="math-prose">${renderContentWithImages(item.solution || "*Chưa có lời giải chi tiết.*", item.solutionImages, "solimg")}</div>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        `;
+        }
+
+        container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-inkMuted">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span>${escapeHtml(cat ? cat.name : "Chủ đề")}</span>
+            <span>/</span>
+            <span class="font-medium text-ink">${escapeHtml(sub ? sub.name : "Chủ đề con")}</span>
+            <span>/</span>
+            <span>${item.type === "theory" ? "Lý thuyết" : "Bài tập"}</span>
+          </div>
+          ${
+            isEditor()
+              ? `
+            <div class="flex items-center gap-3">
+              <button onclick="startEditItem('${item.id}')" class="font-medium text-burgundy hover:underline">Chỉnh sửa</button>
+              <button onclick="deleteItem('${item.id}')" class="hover:text-red-700 transition-colors">Xóa</button>
+            </div>
+          `
+              : ""
+          }
+        </div>
+
+        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-ink leading-tight tracking-tight">${escapeHtml(item.title)}</h2>
+        ${tagsHtml}
+        <hr class="my-6 border-0 h-[1.5px] bg-burgundy">
+        ${bodyHtml}
+      `;
+
+        renderMath(container);
+      }
+
+      function toggleCompleted(itemId) {
+        if (state.completedIds.has(itemId)) state.completedIds.delete(itemId);
+        else state.completedIds.add(itemId);
+        saveCompletedLocally();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderReader();
+      }
+
+      // ==================== OBSIDIAN-STYLE FULL-PAGE EDITOR ====================
+      function startNewItem(type = "question", preferredSubtopicId = null) {
+        if (!isEditor()) {
+          openLoginModal();
+          return;
+        }
+        if (state.data.subtopics.length === 0) {
+          showToast("Vui lòng tạo ít nhất 1 chủ đề con trước.");
+          openSubtopicModal();
+          return;
+        }
+        const subId = preferredSubtopicId || state.data.subtopics[0].id;
+        state.draft = {
+          isNew: true,
+          id: "item-" + Date.now(),
+          subtopicId: subId,
+          type,
+          title: "",
+          tagsText: "",
+          content: "",
+          answer: "",
+          solution: "",
+          images: [],
+          solutionImages: [],
+        };
+        state.isEditing = true;
+        state.editorViewMode = "split";
+        state.lastFocusedTextareaId = "editorContentArea";
+        toggleMobileSidebar(false);
+        renderObsidianEditor();
+      }
+
+      function startEditItem(itemId) {
+        const item = state.data.items.find((i) => i.id === itemId);
+        if (!item) return;
+        state.draft = {
+          isNew: false,
+          id: item.id,
+          subtopicId: item.subtopicId,
+          type: item.type,
+          title: item.title,
+          tagsText: (item.tags || []).join(", "),
+          content: item.content || "",
+          answer: item.answer || "",
+          solution: item.solution || "",
+          images: structuredClone(item.images || []),
+          solutionImages: structuredClone(item.solutionImages || []),
+        };
+        state.isEditing = true;
+        state.editorViewMode = "split";
+        state.lastFocusedTextareaId = "editorContentArea";
+        renderObsidianEditor();
+      }
+
+      function setEditorMode(mode) {
+        state.editorViewMode = mode;
+        renderObsidianEditor();
+      }
+
+      function cancelEditor() {
+        state.isEditing = false;
+        state.draft = null;
+        renderMainCanvas();
+      }
+
+      function saveDraftItem() {
+        const d = state.draft;
+        if (!d.title.trim()) {
+          showToast("Vui lòng nhập tiêu đề bài viết / câu hỏi.");
+          return;
+        }
+        const payload = {
+          id: d.id,
+          subtopicId: d.subtopicId,
+          type: d.type,
+          title: d.title.trim(),
+          tags: d.tagsText
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          content: d.content,
+          answer: d.type === "question" ? d.answer : "",
+          solution: d.type === "question" ? d.solution : "",
+          images: d.images || [],
+          solutionImages: d.type === "question" ? d.solutionImages || [] : [],
+        };
+
+        if (d.isNew) {
+          state.data.items.push(payload);
+        } else {
+          const idx = state.data.items.findIndex((i) => i.id === d.id);
+          if (idx !== -1) state.data.items[idx] = payload;
+        }
+
+        state.selectedItemId = payload.id;
+        state.expandedSubIds.add(payload.subtopicId);
+        const sub = state.data.subtopics.find(
+          (s) => s.id === payload.subtopicId,
+        );
+        if (sub) state.expandedCatIds.add(sub.categoryId);
+
+        state.isEditing = false;
+        state.draft = null;
+        saveDataLocally(true);
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã lưu nội dung vào thư viện.");
+      }
+
+      function renderObsidianEditor() {
+        const container = document.getElementById("canvasContainer");
+        const d = state.draft;
+        const mode = state.editorViewMode;
+
+        const subOptions = state.data.subtopics
+          .map((s) => {
+            const cat = state.data.categories.find(
+              (c) => c.id === s.categoryId,
+            );
+            return `<option value="${s.id}" ${d.subtopicId === s.id ? "selected" : ""}>${escapeHtml(cat ? cat.name : "")} → ${escapeHtml(s.name)}</option>`;
+          })
+          .join("");
+
+        const writeColClass =
+          mode === "preview"
+            ? "hidden"
+            : mode === "split"
+              ? "w-full lg:w-1/2"
+              : "w-full";
+        const previewColClass =
+          mode === "write"
+            ? "hidden"
+            : mode === "split"
+              ? "w-full lg:w-1/2"
+              : "w-full";
+
+        const renderThumbList = (arr, targetKey) => {
+          if (!arr || arr.length === 0) return "";
+          const prefix = targetKey === "images" ? "img" : "solimg";
+          const textareaId =
+            targetKey === "images" ? "editorContentArea" : "editorSolutionArea";
+          return `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3">
+            ${arr
+              .map(
+                (img, idx) => `
+              <div class="relative bg-white border border-borderWarm rounded p-1.5 space-y-1.5">
+                <button type="button" onclick="removeDraftImage('${targetKey}', ${idx})"
+                  class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-700 text-white text-xs leading-none flex items-center justify-center shadow hover:bg-red-800">&times;</button>
+                <div class="text-[10px] font-mono text-inkMuted text-center bg-sidebar rounded py-0.5">[[${prefix}:${idx + 1}]]</div>
+                <img src="${escapeHtml(img.dataUrl)}" class="w-full h-24 object-contain rounded bg-stone-50">
+                <input type="text" value="${escapeHtml(img.caption || "")}" placeholder="Chú thích ảnh..."
+                  oninput="updateDraftImageCaption('${targetKey}', ${idx}, this.value);updateLivePreview();"
+                  class="w-full text-[11px] px-1.5 py-0.5 border border-borderWarm/70 rounded focus:outline-none focus:border-burgundy">
+                <button type="button" onclick="insertImageMarker('${textareaId}', '${prefix}', ${idx + 1})"
+                  class="w-full text-[10px] font-medium py-1 rounded bg-burgundyLight text-burgundy border border-burgundy/25 hover:bg-burgundy hover:text-white transition-colors">
+                  Chèn vào vị trí
+                </button>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+        };
+
+        container.innerHTML = `
+        <div class="space-y-5">
+          <!-- Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-borderWarm">
+            <div class="flex items-center gap-2">
+              <button onclick="cancelEditor()" class="text-xs font-medium px-3 py-1.5 rounded border border-borderWarm bg-white text-inkMuted hover:text-ink">← Hủy</button>
+              <div class="inline-flex border border-borderWarm rounded overflow-hidden bg-white text-xs">
+                <button onclick="setEditorMode('write')" class="px-2.5 py-1.5 font-medium ${mode === "write" ? "bg-activeItem text-burgundy" : "text-inkMuted hover:bg-sidebar"}">Soạn thảo</button>
+                <button onclick="setEditorMode('split')" class="px-2.5 py-1.5 font-medium border-l border-borderWarm ${mode === "split" ? "bg-activeItem text-burgundy" : "text-inkMuted hover:bg-sidebar"}">Song song</button>
+                <button onclick="setEditorMode('preview')" class="px-2.5 py-1.5 font-medium border-l border-borderWarm ${mode === "preview" ? "bg-activeItem text-burgundy" : "text-inkMuted hover:bg-sidebar"}">Xem trước</button>
+              </div>
+            </div>
+            <button onclick="saveDraftItem()" class="text-xs sm:text-sm font-medium px-5 py-1.5 rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors">
+              Lưu bài
+            </button>
+          </div>
+
+          <!-- Metadata Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Loại nội dung</label>
+              <select onchange="state.draft.type=this.value;renderObsidianEditor();" class="w-full px-3 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">
+                <option value="theory" ${d.type === "theory" ? "selected" : ""}>Bài viết lý thuyết</option>
+                <option value="question" ${d.type === "question" ? "selected" : ""}>Câu hỏi / Bài tập</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Chủ đề con</label>
+              <select onchange="state.draft.subtopicId=this.value" class="w-full px-3 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">${subOptions}</select>
+            </div>
+          </div>
+
+          <!-- Title & Tags (Obsidian feel) -->
+          <div class="space-y-2">
+            <input type="text" value="${escapeHtml(d.title)}" oninput="state.draft.title=this.value;updateLivePreview();"
+              placeholder="Tiêu đề bài viết hoặc câu hỏi..."
+              class="w-full bg-transparent border-b border-borderWarm pb-2 font-serif font-bold text-3xl text-ink focus:outline-none focus:border-burgundy placeholder:text-stone-400">
+            <input type="text" value="${escapeHtml(d.tagsText)}" oninput="state.draft.tagsText=this.value"
+              placeholder="Thẻ (cách nhau bằng dấu phẩy): đạo hàm, phương tích, giới hạn..."
+              class="w-full bg-transparent text-xs text-inkMuted focus:outline-none placeholder:text-stone-400">
+          </div>
+
+          <!-- Formatting Toolbar -->
+          <div class="flex flex-wrap items-center gap-1 p-1.5 bg-sidebar border border-borderWarm rounded text-xs">
+            <button type="button" onclick="insertAtActiveCursor('\\n# ', '')" class="px-2 py-1 rounded hover:bg-activeItem font-serif font-bold">H1</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n## ', '')" class="px-2 py-1 rounded hover:bg-activeItem font-serif font-bold">H2</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n### ', '')" class="px-2 py-1 rounded hover:bg-activeItem font-serif font-bold">H3</button>
+            <span class="w-px h-4 bg-borderWarm mx-1"></span>
+            <button type="button" onclick="insertAtActiveCursor('**', '**')" class="px-2 py-1 rounded hover:bg-activeItem font-bold">B</button>
+            <button type="button" onclick="insertAtActiveCursor('*', '*')" class="px-2 py-1 rounded hover:bg-activeItem italic font-serif">I</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n> ', '')" class="px-2 py-1 rounded hover:bg-activeItem">❝</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n- ', '')" class="px-2 py-1 rounded hover:bg-activeItem">• Danh sách</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n---\\n', '')" class="px-2 py-1 rounded hover:bg-activeItem">―</button>
+            <span class="w-px h-4 bg-borderWarm mx-1"></span>
+            <button type="button" onclick="insertAtActiveCursor('$', '$')" class="px-2 py-1 rounded hover:bg-activeItem font-mono text-burgundy">$x$</button>
+            <button type="button" onclick="insertAtActiveCursor('\\n$$\\n', '\\n$$\\n')" class="px-2 py-1 rounded hover:bg-activeItem font-mono text-burgundy">$$…$$</button>
+            <span class="w-px h-4 bg-borderWarm mx-1"></span>
+            <button type="button" onclick="openLinkModal()" class="px-2.5 py-1 rounded bg-white border border-borderWarm hover:bg-activeItem text-burgundy font-medium">🔗 Liên kết</button>
+          </div>
+
+          <!-- Obsidian Split Canvas: Write | Preview -->
+          <div class="flex flex-col lg:flex-row gap-5">
+            <!-- WRITE PANE -->
+            <div class="${writeColClass} space-y-5">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">${d.type === "theory" ? "Nội dung Markdown & LaTeX" : "Đề bài (Markdown & LaTeX)"}</div>
+                <textarea id="editorContentArea" rows="${d.type === "theory" ? 16 : 9}"
+                  onfocus="state.lastFocusedTextareaId='editorContentArea'"
+                  oninput="state.draft.content=this.value;updateLivePreview();"
+                  onpaste="handleImagePaste(event, 'images')"
+                  placeholder="Viết như trên Obsidian... Hỗ trợ **in đậm**, # Tiêu đề, $công thức$, [[Tên bài]] liên kết nội bộ, [tên](https://...) liên kết ngoài, và [[img:1]] để đặt ảnh vào bất kỳ vị trí nào!"
+                  class="w-full p-4 bg-white border border-borderWarm rounded font-mono text-[13px] leading-relaxed focus:outline-none focus:border-burgundy resize-y">${escapeHtml(d.content)}</textarea>
+              </div>
+
+              <!-- Multi-Image Upload: Question / Theory Images -->
+              <div class="p-3.5 bg-sidebar/70 border border-dashed border-burgundy/40 rounded"
+                   ondragover="event.preventDefault();this.classList.add('bg-burgundyLight');"
+                   ondragleave="this.classList.remove('bg-burgundyLight');"
+                   ondrop="handleImageDrop(event, 'images')">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-ink">Hình ảnh ${d.type === "theory" ? "minh họa" : "đề bài"} (kéo thả, dán Ctrl+V hoặc chọn nhiều file)</span>
+                  <label class="cursor-pointer text-[11px] font-medium px-2.5 py-1 rounded bg-white border border-borderWarm text-burgundy hover:bg-burgundyLight">
+                    + Chọn ảnh
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(this.files, 'images');this.value='';">
+                  </label>
+                </div>
+                ${renderThumbList(d.images, "images")}
+              </div>
+
+              ${
+                d.type === "question"
+                  ? `
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Đáp án ngắn gọn (tùy chọn)</label>
+                  <input type="text" value="${escapeHtml(d.answer)}" oninput="state.draft.answer=this.value;updateLivePreview();"
+                    placeholder="VD: $MT = 6$ hoặc $L = \\frac{1}{2}$"
+                    class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded font-mono focus:outline-none focus:border-burgundy">
+                </div>
+
+                <div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Lời giải chi tiết (Markdown & LaTeX)</div>
+                  <textarea id="editorSolutionArea" rows="9"
+                    onfocus="state.lastFocusedTextareaId='editorSolutionArea'"
+                    oninput="state.draft.solution=this.value;updateLivePreview();"
+                    onpaste="handleImagePaste(event, 'solutionImages')"
+                    placeholder="Trình bày lời giải chi tiết từng bước... Dùng [[solimg:1]] để đặt ảnh lời giải vào đúng chỗ."
+                    class="w-full p-4 bg-white border border-borderWarm rounded font-mono text-[13px] leading-relaxed focus:outline-none focus:border-burgundy resize-y">${escapeHtml(d.solution)}</textarea>
+                </div>
+
+                <!-- Multi-Image Upload: Solution Images -->
+                <div class="p-3.5 bg-sidebar/70 border border-dashed border-burgundy/40 rounded"
+                     ondragover="event.preventDefault();this.classList.add('bg-burgundyLight');"
+                     ondragleave="this.classList.remove('bg-burgundyLight');"
+                     ondrop="handleImageDrop(event, 'solutionImages')">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-ink">Hình ảnh đáp án &amp; lời giải</span>
+                    <label class="cursor-pointer text-[11px] font-medium px-2.5 py-1 rounded bg-white border border-borderWarm text-burgundy hover:bg-burgundyLight">
+                      + Chọn ảnh lời giải
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(this.files, 'solutionImages');this.value='';">
+                    </label>
+                  </div>
+                  ${renderThumbList(d.solutionImages, "solutionImages")}
+                </div>
+              `
+                  : ""
+              }
+            </div>
+
+            <!-- LIVE PREVIEW PANE -->
+            <div class="${previewColClass} p-5 bg-white/70 border border-borderWarm rounded min-h-[380px]">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-burgundy mb-3 border-b border-borderWarm pb-1.5">Xem trước trực tiếp</div>
+              <div id="livePreviewArea" class="math-prose"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+        updateLivePreview();
+      }
+
+      function updateLivePreview() {
+        const area = document.getElementById("livePreviewArea");
+        if (!area || !state.draft) return;
+        const d = state.draft;
+
+        const renderBlock = (text, images, prefix) => {
+          const usedIndices = new Set();
+          let out = parseMarkdown(text, {
+            images: images || [],
+            prefix,
+            usedIndices,
+          });
+          const leftover = (images || [])
+            .map((img, i) => ({ img, num: i + 1 }))
+            .filter(
+              (x) => !usedIndices.has(x.num) && isSafeImageSrc(x.img?.dataUrl),
+            );
+          if (leftover.length > 0) {
+            out +=
+              `<div class="my-4 grid grid-cols-1 gap-3">` +
+              leftover
+                .map(
+                  ({ img, num }) =>
+                    `<figure class="border border-borderWarm rounded p-1.5 bg-paper"><img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.caption || "Hình minh họa")}" data-lightbox-index="${num - 1}" data-lightbox-scope="${escapeHtml(prefix)}" class="max-h-56 mx-auto object-contain rounded cursor-zoom-in">${img.caption ? `<figcaption class="text-center text-xs italic text-inkMuted mt-1">${escapeHtml(img.caption)}</figcaption>` : ""}</figure>`,
+                )
+                .join("") +
+              `</div>`;
+          }
+          return out;
+        };
+
+        let html = renderBlock(
+          d.content || "*Nội dung xem trước sẽ hiển thị ở đây...*",
+          d.images,
+          "img",
+        );
+        if (
+          d.type === "question" &&
+          (d.answer ||
+            d.solution ||
+            (d.solutionImages && d.solutionImages.length > 0))
+        ) {
+          html += `<hr><div class="text-[11px] font-semibold uppercase tracking-wider text-burgundy mb-2">Đáp án &amp; Lời giải</div>`;
+          if (d.answer)
+            html += `<p><strong>Đáp án:</strong> ${parseMarkdown(d.answer)}</p>`;
+          if (d.solution || (d.solutionImages && d.solutionImages.length > 0)) {
+            html += renderBlock(d.solution || "", d.solutionImages, "solimg");
+          }
+        }
+        area.innerHTML = html;
+        renderMath(area);
+      }
+
+      function insertAtActiveCursor(before, after) {
+        const targetId = document.getElementById(state.lastFocusedTextareaId)
+          ? state.lastFocusedTextareaId
+          : "editorContentArea";
+        insertAtCursor(targetId, before, after);
+      }
+
+      function insertAtCursor(textareaId, before, after) {
+        const ta = document.getElementById(textareaId);
+        if (!ta) return;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const val = ta.value;
+        const selected = val.slice(start, end);
+        ta.value =
+          val.slice(0, start) + before + selected + after + val.slice(end);
+        ta.focus();
+        ta.selectionStart = start + before.length;
+        ta.selectionEnd = start + before.length + selected.length;
+        if (textareaId === "editorContentArea") state.draft.content = ta.value;
+        if (textareaId === "editorSolutionArea")
+          state.draft.solution = ta.value;
+        updateLivePreview();
+      }
+
+      function insertImageMarker(textareaId, prefix, num) {
+        const ta = document.getElementById(textareaId);
+        if (!ta) return;
+        const marker = `\n[[${prefix}:${num}]]\n`;
+        insertAtCursor(textareaId, marker, "");
+        showToast(`Đã chèn [[${prefix}:${num}]] vào vị trí con trỏ.`);
+      }
+
+      // ==================== LINK MODAL (INTERNAL & EXTERNAL) ====================
+      function openLinkModal() {
+        const sel = document.getElementById("internalLinkSelect");
+        sel.innerHTML = state.data.items
+          .map((i) => {
+            const prefix = i.type === "theory" ? "[LT]" : "[BT]";
+            return `<option value="${escapeHtml(i.id)}">${prefix} ${escapeHtml(i.title)}</option>`;
+          })
+          .join("");
+        document.getElementById("internalLinkLabel").value = "";
+        document.getElementById("externalLinkUrl").value = "";
+        document.getElementById("externalLinkLabel").value = "";
+        switchLinkModalTab("internal");
+        document.getElementById("linkModal").classList.remove("hidden");
+      }
+
+      function closeLinkModal() {
+        document.getElementById("linkModal").classList.add("hidden");
+      }
+
+      function switchLinkModalTab(tab) {
+        state.linkModalTab = tab;
+        const intBtn = document.getElementById("linkTabInternal");
+        const extBtn = document.getElementById("linkTabExternal");
+        const intPane = document.getElementById("linkInternalPane");
+        const extPane = document.getElementById("linkExternalPane");
+        const active =
+          "py-2 font-medium bg-burgundy text-white transition-colors";
+        const inactive =
+          "py-2 font-medium text-inkMuted hover:bg-sidebar transition-colors";
+        if (tab === "internal") {
+          intBtn.className = active;
+          extBtn.className = inactive + " border-l border-borderWarm";
+          intPane.classList.remove("hidden");
+          extPane.classList.add("hidden");
+        } else {
+          extBtn.className = active + " border-l border-borderWarm";
+          intBtn.className = inactive;
+          extPane.classList.remove("hidden");
+          intPane.classList.add("hidden");
+        }
+      }
+
+      function confirmInsertLink() {
+        if (state.linkModalTab === "internal") {
+          const itemId = document.getElementById("internalLinkSelect").value;
+          const label = document
+            .getElementById("internalLinkLabel")
+            .value.trim();
+          const item = state.data.items.find((i) => i.id === itemId);
+          if (!item) return closeLinkModal();
+          const syntax = label
+            ? `[[${item.id}|${label}]]`
+            : `[[${item.title}]]`;
+          insertAtActiveCursor(syntax, "");
+        } else {
+          const url = document.getElementById("externalLinkUrl").value.trim();
+          const label =
+            document.getElementById("externalLinkLabel").value.trim() || url;
+          if (!url) return showToast("Vui lòng nhập URL.");
+          insertAtActiveCursor(`[${label}](${url})`, "");
+        }
+        closeLinkModal();
+      }
+
+      // ==================== MULTI-IMAGE UPLOAD & COMPRESSION ====================
+      function handleImageDrop(e, targetKey) {
+        e.preventDefault();
+        e.currentTarget.classList.remove("bg-burgundyLight");
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleImageFiles(e.dataTransfer.files, targetKey);
+        }
+      }
+
+      function handleImagePaste(e, targetKey) {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const files = [];
+        for (const item of items) {
+          if (item.type.startsWith("image/")) {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length > 0) handleImageFiles(files, targetKey);
+      }
+
+      async function handleImageFiles(fileList, targetKey) {
+        if (!state.draft) return;
+        const files = [...fileList].filter((f) => f.type.startsWith("image/"));
+        if (files.length === 0) return;
+
+        for (const file of files) {
+          try {
+            const dataUrl = await compressImageToDataURL(file, 1100, 0.8);
+            state.draft[targetKey].push({ dataUrl, caption: "" });
+          } catch (err) {
+            showToast("Không thể đọc file ảnh: " + file.name);
+          }
+        }
+        renderObsidianEditor();
+      }
+
+      function compressImageToDataURL(file, maxWidth = 1100, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function removeDraftImage(targetKey, idx) {
+        state.draft[targetKey].splice(idx, 1);
+        renderObsidianEditor();
+      }
+
+      function updateDraftImageCaption(targetKey, idx, val) {
+        if (state.draft[targetKey][idx])
+          state.draft[targetKey][idx].caption = val;
+      }
+
+      // ==================== CRUD: CATEGORIES, SUBTOPICS, ITEMS ====================
+      function openCategoryModal(catId = null) {
+        document.getElementById("editCategoryId").value = catId || "";
+        if (catId) {
+          const c = state.data.categories.find((x) => x.id === catId);
+          document.getElementById("categoryModalTitle").textContent =
+            "Chỉnh sửa chủ đề lớn";
+          document.getElementById("catNameInput").value = c.name;
+          document.getElementById("catDescInput").value = c.description || "";
+        } else {
+          document.getElementById("categoryModalTitle").textContent =
+            "Thêm chủ đề lớn";
+          document.getElementById("catNameInput").value = "";
+          document.getElementById("catDescInput").value = "";
+        }
+        document.getElementById("categoryModal").classList.remove("hidden");
+      }
+      function closeCategoryModal() {
+        document.getElementById("categoryModal").classList.add("hidden");
+      }
+
+      function saveCategory(e) {
+        e.preventDefault();
+        const id = document.getElementById("editCategoryId").value;
+        const name = document.getElementById("catNameInput").value.trim();
+        const description = document
+          .getElementById("catDescInput")
+          .value.trim();
+        if (!name) return;
+        if (id) {
+          const idx = state.data.categories.findIndex((c) => c.id === id);
+          if (idx !== -1)
+            state.data.categories[idx] = {
+              ...state.data.categories[idx],
+              name,
+              description,
+            };
+        } else {
+          const newId = "cat-" + Date.now();
+          state.data.categories.push({ id: newId, name, description });
+          state.expandedCatIds.add(newId);
+        }
+        saveDataLocally(true);
+        populateQuestionFilters();
+        renderStudySidebar();
+        renderMainCanvas();
+        closeCategoryModal();
+        showToast("Đã lưu chủ đề lớn.");
+      }
+
+      function deleteCategory(catId) {
+        if (state.data.categories.length <= 1)
+          return showToast("Cần giữ lại ít nhất 1 chủ đề lớn.");
+        const subIds = state.data.subtopics
+          .filter((s) => s.categoryId === catId)
+          .map((s) => s.id);
+        state.data.categories = state.data.categories.filter(
+          (c) => c.id !== catId,
+        );
+        state.data.subtopics = state.data.subtopics.filter(
+          (s) => s.categoryId !== catId,
+        );
+        state.data.items = state.data.items.filter(
+          (i) => !subIds.includes(i.subtopicId),
+        );
+        if (!state.data.items.some((i) => i.id === state.selectedItemId)) {
+          state.selectedItemId = state.data.items[0]?.id || null;
+        }
+        saveDataLocally(true);
+        populateQuestionFilters();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã xóa chủ đề lớn.");
+      }
+
+      function openSubtopicModal(subId = null, defaultCatId = null) {
+        const sel = document.getElementById("subParentSelect");
+        sel.innerHTML = state.data.categories
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join("");
+        document.getElementById("editSubtopicId").value = subId || "";
+
+        if (subId) {
+          const s = state.data.subtopics.find((x) => x.id === subId);
+          document.getElementById("subtopicModalTitle").textContent =
+            "Chỉnh sửa chủ đề con";
+          sel.value = s.categoryId;
+          document.getElementById("subNameInput").value = s.name;
+        } else {
+          document.getElementById("subtopicModalTitle").textContent =
+            "Thêm chủ đề con";
+          if (defaultCatId) sel.value = defaultCatId;
+          document.getElementById("subNameInput").value = "";
+        }
+        document.getElementById("subtopicModal").classList.remove("hidden");
+      }
+      function closeSubtopicModal() {
+        document.getElementById("subtopicModal").classList.add("hidden");
+      }
+
+      function saveSubtopic(e) {
+        e.preventDefault();
+        const id = document.getElementById("editSubtopicId").value;
+        const categoryId = document.getElementById("subParentSelect").value;
+        const name = document.getElementById("subNameInput").value.trim();
+        if (!name) return;
+        if (id) {
+          const idx = state.data.subtopics.findIndex((s) => s.id === id);
+          if (idx !== -1)
+            state.data.subtopics[idx] = {
+              ...state.data.subtopics[idx],
+              categoryId,
+              name,
+            };
+        } else {
+          const newId = "sub-" + Date.now();
+          state.data.subtopics.push({ id: newId, categoryId, name });
+          state.expandedCatIds.add(categoryId);
+          state.expandedSubIds.add(newId);
+        }
+        saveDataLocally(true);
+        populateQuestionFilters();
+        renderStudySidebar();
+        renderMainCanvas();
+        closeSubtopicModal();
+        showToast("Đã lưu chủ đề con.");
+      }
+
+      function deleteSubtopic(subId) {
+        state.data.subtopics = state.data.subtopics.filter(
+          (s) => s.id !== subId,
+        );
+        state.data.items = state.data.items.filter(
+          (i) => i.subtopicId !== subId,
+        );
+        if (!state.data.items.some((i) => i.id === state.selectedItemId)) {
+          state.selectedItemId = state.data.items[0]?.id || null;
+        }
+        saveDataLocally(true);
+        populateQuestionFilters();
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã xóa chủ đề con.");
+      }
+
+      function deleteItem(itemId) {
+        state.data.items = state.data.items.filter((i) => i.id !== itemId);
+        state.completedIds.delete(itemId);
+        saveCompletedLocally();
+        if (state.selectedItemId === itemId)
+          state.selectedItemId = state.data.items[0]?.id || null;
+        saveDataLocally(true);
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        showToast("Đã xóa nội dung.");
+      }
+
+      // ==================== LIGHTBOX & MARKDOWN HELPERS ====================
+      function openLightbox(src, caption = "") {
+        if (!isSafeImageSrc(src)) return;
+        document.getElementById("lightboxImg").src = src;
+        document.getElementById("lightboxCaption").textContent = caption;
+        document.getElementById("lightbox").classList.remove("hidden");
+      }
+      function closeLightbox() {
+        document.getElementById("lightbox").classList.add("hidden");
+      }
+
+      function isSafeImageSrc(src = "") {
+        return (
+          /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(src) ||
+          /^https?:\/\//i.test(src)
+        );
+      }
+
+      function renderMath(el) {
+        if (!el || typeof renderMathInElement !== "function") return;
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false },
+              { left: "\\[", right: "\\]", display: true },
+            ],
+            throwOnError: false,
+          });
+        } catch (e) {}
+      }
+
+      function parseMarkdown(text, opts = null) {
+        if (!text) return "";
+        const images = opts?.images || [];
+        const prefix = opts?.prefix || "img";
+        const usedIndices = opts?.usedIndices || new Set();
+
+        let escaped = escapeHtml(text);
+
+        // External links: [label](https://...)
+        escaped = escaped.replace(
+          /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer" class="external-link">$1</a>',
+        );
+
+        // Store multi-line figure blocks as placeholders so the line-by-line loop doesn't wrap them in <p>
+        const figureBlocks = [];
+
+        // Internal wiki links & inline image markers: [[...]]
+        escaped = escaped.replace(/\[\[([^\]]+)\]\]/g, (match, inner) => {
+          const trimmed = inner.trim();
+          // Inline image marker: [[img:1]] or [[solimg:1]]
+          const imgMatch = trimmed.match(/^(img|solimg):(\d+)$/i);
+          if (imgMatch && imgMatch[1].toLowerCase() === prefix.toLowerCase()) {
+            const num = parseInt(imgMatch[2], 10);
+            const imgObj = images[num - 1];
+            if (imgObj && isSafeImageSrc(imgObj.dataUrl)) {
+              usedIndices.add(num);
+              const safeSrc = escapeHtml(imgObj.dataUrl);
+              const safeAlt = escapeHtml(imgObj.caption || "Hình minh họa");
+              const safeCaption = imgObj.caption
+                ? escapeHtml(imgObj.caption)
+                : "";
+
+              const figureHtml = `<figure class="my-4 bg-white border border-borderWarm rounded p-2 shadow-sm"><img src="${safeSrc}" alt="${safeAlt}" data-lightbox-index="${num - 1}" data-lightbox-scope="${escapeHtml(prefix)}" class="w-full max-h-80 object-contain rounded cursor-zoom-in mx-auto">${safeCaption ? `<figcaption class="mt-1.5 text-center text-xs font-serif italic text-inkMuted">${safeCaption}</figcaption>` : ""}</figure>`;
+              const token = `@@FIG_BLOCK_${figureBlocks.length}@@`;
+              figureBlocks.push(figureHtml);
+              return `\n${token}\n`;
+            }
+            return `<span class="text-xs italic text-inkMuted">[Ảnh #${num} không tồn tại]</span>`;
+          }
+
+          // Internal link: [[target]] or [[target|label]]
+          const parts = trimmed.split("|");
+          const targetRaw = parts[0].trim();
+          const customLabel = parts[1]?.trim();
+          const found = state.data.items.find(
+            (i) =>
+              i.id === targetRaw ||
+              i.title.toLowerCase() === targetRaw.toLowerCase(),
+          );
+          if (found) {
+            const label = customLabel || found.title;
+            return `<button type="button" class="internal-link" onclick="selectItem('${found.id}')">${escapeHtml(label)}</button>`;
+          }
+          return `<span class="text-xs italic text-inkMuted border border-dashed border-borderWarm px-1.5 py-0.5 rounded">${escapeHtml(customLabel || targetRaw)}</span>`;
+        });
+
+        escaped = escaped
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+          .replace(/`([^`\n]+)`/g, "<code>$1</code>");
+
+        const lines = escaped.split("\n");
+        const out = [];
+        let inUl = false;
+        let inOl = false;
+        const closeLists = () => {
+          if (inUl) {
+            out.push("</ul>");
+            inUl = false;
+          }
+          if (inOl) {
+            out.push("</ol>");
+            inOl = false;
+          }
+        };
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (line === "") {
+            closeLists();
+            continue;
+          }
+          if (/^@@FIG_BLOCK_\d+@@$/.test(line)) {
+            closeLists();
+            const idx = parseInt(line.match(/\d+/)[0], 10);
+            out.push(figureBlocks[idx]);
+          } else if (line.startsWith("### ")) {
+            closeLists();
+            out.push(`<h3>${line.slice(4)}</h3>`);
+          } else if (line.startsWith("## ")) {
+            closeLists();
+            out.push(`<h2>${line.slice(3)}</h2>`);
+          } else if (line.startsWith("# ")) {
+            closeLists();
+            out.push(`<h1>${line.slice(2)}</h1>`);
+          } else if (line === "---") {
+            closeLists();
+            out.push("<hr>");
+          } else if (line.startsWith("&gt; ")) {
+            closeLists();
+            out.push(`<blockquote>${line.slice(5)}</blockquote>`);
+          } else if (line.startsWith("- ")) {
+            if (inOl) {
+              out.push("</ol>");
+              inOl = false;
+            }
+            if (!inUl) {
+              out.push("<ul>");
+              inUl = true;
+            }
+            out.push(`<li>${line.slice(2)}</li>`);
+          } else if (/^\d+\.\s/.test(line)) {
+            if (inUl) {
+              out.push("</ul>");
+              inUl = false;
+            }
+            if (!inOl) {
+              out.push("<ol>");
+              inOl = true;
+            }
+            out.push(`<li>${line.replace(/^\d+\.\s/, "")}</li>`);
+          } else {
+            closeLists();
+            out.push(`<p>${line}</p>`);
+          }
+        }
+        closeLists();
+        return out.join("\n");
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+    </script>
+  </body>
+</html>
