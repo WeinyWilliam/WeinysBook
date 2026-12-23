@@ -1,0 +1,172 @@
+{
+  "categories": [
+    {
+      "id": "cat-calc",
+      "name": "Giải tích",
+      "description": "Giới hạn, đạo hàm, khảo sát hàm số và tích phân."
+    },
+    {
+      "id": "cat-geom",
+      "name": "Hình học",
+      "description": "Hình học phẳng, đường tròn, phương tích và biến hình."
+    },
+    {
+      "id": "cat-prob",
+      "name": "Xác suất",
+      "description": "Tổ hợp, biến cố, xác suất có điều kiện và công thức Bayes."
+    }
+  ],
+  "subtopics": [
+    {
+      "id": "sub-limit",
+      "categoryId": "cat-calc",
+      "name": "Giới hạn & Liên tục"
+    },
+    {
+      "id": "sub-deriv",
+      "categoryId": "cat-calc",
+      "name": "Đạo hàm & Ứng dụng"
+    },
+    {
+      "id": "sub-plane",
+      "categoryId": "cat-geom",
+      "name": "Hình học phẳng"
+    },
+    {
+      "id": "sub-condprob",
+      "categoryId": "cat-prob",
+      "name": "Biến cố & Xác suất có điều kiện"
+    },
+    {
+      "id": "sub-1798041072267",
+      "categoryId": "cat-calc",
+      "name": "Bất đẳng thức"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-calc-1",
+      "subtopicId": "sub-deriv",
+      "type": "theory",
+      "title": "Định nghĩa đạo hàm và Ý nghĩa hình học",
+      "tags": [
+        "đạo hàm",
+        "nền tảng",
+        "tiếp tuyến"
+      ],
+      "content": "Cho hàm số $y = f(x)$ xác định trên khoảng $(a; b)$ và $x_0 \\in (a; b)$. Nếu tồn tại giới hạn hữu hạn:\n$$f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$$\nthì giới hạn đó được gọi là **đạo hàm** của hàm số $f$ tại điểm $x_0$.\n\n## Ý nghĩa hình học\nĐạo hàm $f'(x_0)$ là **hệ số góc của tiếp tuyến** của đồ thị hàm số $y = f(x)$ tại điểm $M_0(x_0; f(x_0))$. Phương trình tiếp tuyến có dạng:\n$$y = f'(x_0)(x - x_0) + f(x_0)$$\n\n## Quy tắc tính đạo hàm thường dùng\n- $(u \\pm v)' = u' \\pm v'$\n- $(u \\cdot v)' = u'v + uv'$\n- $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$ với $v(x) \\neq 0$\n- Đạo hàm hàm hợp: $\\bigl(f(u(x))\\bigr)' = f'(u(x)) \\cdot u'(x)$\n\n> **Lưu ý:** Một hàm số có đạo hàm tại $x_0$ thì **liên tục** tại $x_0$, nhưng chiều ngược lại không nhất thiết đúng (ví dụ hàm $y = |x|$ tại $x_0 = 0$).\n\nXem thêm bài tập áp dụng: [[Tiếp tuyến đồ thị hàm phân thức bậc nhất]].",
+      "answer": "",
+      "solution": "",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-calc-2",
+      "subtopicId": "sub-limit",
+      "type": "question",
+      "title": "Tính giới hạn dạng vô định chứa căn thức",
+      "tags": [
+        "giới hạn",
+        "nhân liên hợp",
+        "căn thức"
+      ],
+      "content": "Tính giới hạn sau:\n$$L = \\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - \\sqrt[3]{1 + 3x}}{x^2}$$",
+      "answer": "$L = \\frac{1}{2}$",
+      "solution": "Ta thêm bớt $1 + x$ vào tử số để khử bậc nhất (hoặc dùng khai triển Taylor quanh $x = 0$):\n\n### Cách 1: Thêm bớt và nhân liên hợp\n$$L = \\lim_{x \\to 0} \\frac{\\bigl(\\sqrt{1 + 2x} - 1 - x\\bigr) - \\bigl(\\sqrt[3]{1 + 3x} - 1 - x\\bigr)}{x^2}$$\n\nXét từng giới hạn thành phần:\n- $\\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - (1 + x)}{x^2} = \\lim_{x \\to 0} \\frac{(1 + 2x) - (1 + 2x + x^2)}{x^2(\\sqrt{1 + 2x} + 1 + x)} = \\lim_{x \\to 0} \\frac{-1}{\\sqrt{1 + 2x} + 1 + x} = -\\frac{1}{2}.$\n- Với $\\sqrt[3]{1 + 3x}$, khai triển Newton đến bậc $x^2$:\n$$\\sqrt[3]{1 + 3x} = 1 + x - x^2 + o(x^2) \\implies \\lim_{x \\to 0} \\frac{\\sqrt[3]{1 + 3x} - 1 - x}{x^2} = -1.$$\n\nDo đó:\n$$L = -\\frac{1}{2} - (-1) = \\frac{1}{2}.$$",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-calc-3",
+      "subtopicId": "sub-deriv",
+      "type": "question",
+      "title": "Tiếp tuyến đồ thị hàm phân thức bậc nhất",
+      "tags": [
+        "đạo hàm",
+        "tiếp tuyến",
+        "hàm phân thức"
+      ],
+      "content": "Cho hàm số $(C): y = \\frac{2x - 1}{x + 1}$. Tìm phương trình các tiếp tuyến của $(C)$ song song với đường thẳng $d: y = 3x + 2026$.",
+      "answer": "$y = 3x - 1$ và $y = 3x + 11$",
+      "solution": "Tập xác định: $D = \\mathbb{R} \\setminus \\{-1\\}$.\n\nĐạo hàm của hàm số:\n$$y' = \\frac{2 \\cdot 1 - (-1) \\cdot 1}{(x + 1)^2} = \\frac{3}{(x + 1)^2}.$$\n\nVì tiếp tuyến song song với $d: y = 3x + 2026$ nên có hệ số góc $k = 3$:\n$$\\frac{3}{(x_0 + 1)^2} = 3 \\iff (x_0 + 1)^2 = 1 \\iff \\left[\\begin{array}{l} x_0 = 0 \\\\ x_0 = -2 \\end{array}\\right.$$\n\n- Với $x_0 = 0 \\implies y_0 = -1$. Tiếp tuyến: $y = 3(x - 0) - 1 = 3x - 1$. *(Không trùng với $d$)*\n- Với $x_0 = -2 \\implies y_0 = 5$. Tiếp tuyến: $y = 3(x + 2) + 5 = 3x + 11$. *(Không trùng với $d$)*\n\nVậy có hai tiếp tuyến thỏa mãn là $y = 3x - 1$ và $y = 3x + 11$.",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-geom-1",
+      "subtopicId": "sub-plane",
+      "type": "theory",
+      "title": "Phương tích và Trục đẳng phương",
+      "tags": [
+        "đường tròn",
+        "phương tích",
+        "trục đẳng phương"
+      ],
+      "content": "Cho đường tròn $(O; R)$ và điểm $M$ trong mặt phẳng. Qua $M$ kẻ cát tuyến bất kỳ cắt $(O)$ tại $A, B$. Đại lượng:\n$$\\mathcal{P}_{M/(O)} = \\overline{MA} \\cdot \\overline{MB} = OM^2 - R^2$$\nkhông phụ thuộc vào cát tuyến và gọi là **phương tích của điểm $M$ đối với $(O)$**.\n\n## Hệ quả thường gặp\n1. Nếu $M$ nằm ngoài $(O)$ và $MT$ là tiếp tuyến thì $\\mathcal{P}_{M/(O)} = MT^2$.\n2. Bốn điểm $A, B, C, D$ (không thẳng hàng) đồng viên khi và chỉ khi giao điểm $P$ của $AB$ và $CD$ thỏa mãn $\\overline{PA} \\cdot \\overline{PB} = \\overline{PC} \\cdot \\overline{PD}$.\n3. **Trục đẳng phương** của hai đường tròn không đồng tâm $(O_1), (O_2)$ là đường thẳng vuông góc với $O_1O_2$.",
+      "answer": "",
+      "solution": "",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-geom-2",
+      "subtopicId": "sub-plane",
+      "type": "question",
+      "title": "Chứng minh hai tiếp tuyến cùng đi qua tâm đẳng phương",
+      "tags": [
+        "phương tích",
+        "cát tuyến",
+        "hình học phẳng"
+      ],
+      "content": "Từ điểm $M$ nằm ngoài đường tròn $(O)$, kẻ tiếp tuyến $MT$ ($T$ là tiếp điểm) và cát tuyến $MAB$ sao cho $MA = 4$, $MB = 9$. Tính độ dài đoạn thẳng $MT$.",
+      "answer": "$MT = 6$",
+      "solution": "Theo tính chất phương tích của điểm $M$ đối với đường tròn $(O)$:\n$$MT^2 = MA \\cdot MB = 4 \\cdot 9 = 36.$$\nVì $MT > 0$ nên $MT = 6$.",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-prob-1",
+      "subtopicId": "sub-condprob",
+      "type": "question",
+      "title": "Xác suất có điều kiện trong bài toán chọn bi",
+      "tags": [
+        "xác suất có điều kiện",
+        "công thức Bayes"
+      ],
+      "content": "Một hộp có $5$ bi đỏ và $3$ bi xanh. Lấy ngẫu nhiên lần lượt hai bi không hoàn lại. Biết rằng viên bi thứ hai lấy ra là bi đỏ, tính xác suất để viên bi thứ nhất cũng là bi đỏ.",
+      "answer": "$\\frac{4}{7}$",
+      "solution": "Gọi $A$ là biến cố \"bi thứ nhất màu đỏ\" và $B$ là biến cố \"bi thứ hai màu đỏ\".\n\nTa cần tính $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$:\n- $P(A \\cap B) = \\frac{5}{8} \\cdot \\frac{4}{7} = \\frac{20}{56}$.\n- Theo công thức xác suất toàn phần:\n$$P(B) = P(A)P(B \\mid A) + P(\\bar{A})P(B \\mid \\bar{A}) = \\frac{5}{8} \\cdot \\frac{4}{7} + \\frac{3}{8} \\cdot \\frac{5}{7} = \\frac{35}{56} = \\frac{5}{8}.$$\n\nVậy:\n$$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-1798041074261",
+      "subtopicId": "sub-1798041072267",
+      "type": "theory",
+      "title": "Một số bất đẳng thức hay gặp",
+      "tags": [],
+      "content": "## I. Bất đẳng thức Đại số\n\n### 1. Bất đẳng thức AM - GM (Cô-si)\n\nDùng để đánh giá giữa trung bình cộng và trung bình nhân của các số không âm.\n  \n- **Cơ bản ($n = 2, 3$):** Với $a, b, c \\ge 0$:\n    \n    $$\\frac{a+b}{2} \\ge \\sqrt{ab} \\quad ; \\quad \\frac{a+b+c}{3} \\ge \\sqrt[3]{abc}$$\n- **Dạng tổng quát:** Với $a_1, a_2, \\dots, a_n \\ge 0$:\n    \n    $$\\frac{a_1 + a_2 + \\dots + a_n}{n} \\ge \\sqrt[n]{a_1 a_2 \\dots a_n}$$\n- **Dấu bằng:** Xảy ra khi và chỉ khi $a_1 = a_2 = \\dots = a_n$.\n[[Ví dụ Cauchy]]\n\n### 2. Bất đẳng thức Cauchy - Schwarz (Bunhiacopxki)\n\nĐặc biệt mạnh khi đánh giá tổng bình phương hoặc tích vô hướng.\n  \n\n- **Cơ bản ($n = 2$):** Với mọi số thực $a, b, x, y$:\n    \n    $$(a^2 + b^2)(x^2 + y^2) \\ge (ax + by)^2$$\n- **Dạng tổng quát:** Với $a_i, b_i \\in \\mathbb{R}$ ($i = 1, \\dots, n$):\n    \n    $$\\left(\\sum_{i=1}^n a_i^2\\right)\\left(\\sum_{i=1}^n b_i^2\\right) \\ge \\left(\\sum_{i=1}^n a_i b_i\\right)^2$$\n- **Hệ quả dạng phân thức (BĐT Engel / Svac-xơ):** Với $a_i \\in \\mathbb{R}$ và $b_i > 0$:\n    \n    $$\\frac{a_1^2}{b_1} + \\frac{a_2^2}{b_2} + \\dots + \\frac{a_n^2}{b_n} \\ge \\frac{(a_1 + a_2 + \\dots + a_n)^2}{b_1 + b_2 + \\dots + b_n}$$\n- **Dấu bằng:** Xảy ra khi bộ $(a_1, \\dots, a_n)$ và $(b_1, \\dots, b_n)$ tỉ lệ, tức là:\n    \n    $$\\frac{a_1}{b_1} = \\frac{a_2}{b_2} = \\dots = \\frac{a_n}{b_n}$$\n    \n    _(Quy ước nếu $b_k = 0$ thì $a_k = 0$; ở dạng phân thức thì $b_i > 0$)._\n    \n\n### 3. Bất đẳng thức Minkowski (Nâng cao)\n\nDùng để xử lý tổng các căn bậc hai dạng $\\sqrt{x^2 + y^2}$.\n  \n\n- **Dạng tổng quát:** Với $a_i, b_i \\in \\mathbb{R}$ ($i = 1, \\dots, n$):\n    \n    $$\\sqrt{a_1^2 + b_1^2} + \\sqrt{a_2^2 + b_2^2} + \\dots + \\sqrt{a_n^2 + b_n^2} \\ge \\sqrt{(a_1 + \\dots + a_n)^2 + (b_1 + \\dots + b_n)^2}$$\n- **Dấu bằng:** Các vectơ $\\vec{u}_i = (a_i; b_i)$ cùng hướng, tức là tồn tại $k_i \\ge 0$ sao cho $a_i b_j = a_j b_i$ và $a_i a_j + b_i b_j \\ge 0$ với mọi $i, j$. (Thực tế thường giải trực tiếp $\\frac{a_1}{b_1} = \\frac{a_2}{b_2} = \\dots = \\frac{a_n}{b_n}$ và cùng dấu).\n    \n\n### 4. Bất đẳng thức Schur (Nâng cao)\n\nRất hiệu quả với các bài toán đối xứng 3 biến bậc 3, bậc 4.\n  \n\n- **Dạng tổng quát:** Với $a, b, c \\ge 0$ và số thực $r > 0$:\n    \n    $$a^r(a-b)(a-c) + b^r(b-c)(b-a) + c^r(c-a)(c-b) \\ge 0$$\n- **Trường hợp thường dùng nhất ($r = 1$):**\n    \n    $$a^3 + b^3 + c^3 + 3abc \\ge ab(a+b) + bc(b+c) + ca(c+a)$$\n    \n    Hoặc dạng đổi biến (hay dùng để đánh giá $abc$):\n    \n    $$abc \\ge (a+b-c)(b+c-a)(c+a-b)$$\n    $$ab + bc + ca \\le \\frac{(a+b+c)^2}{4} + \\frac{9abc}{4(a+b+c)} \\quad \\text{(với } a+b+c > 0\\text{)}$$\n- **Dấu bằng:** Xảy ra khi $a = b = c$ hoặc có 2 biến bằng nhau và biến còn lại bằng $0$ (ví dụ $a = b, c = 0$ và các hoán vị).\n    \n\n### 5. Bất đẳng thức Holder (Nâng cao)\n\nMở rộng của AM-GM và Cauchy-Schwarz cho nhiều dãy số.\n  \n\n- **Dạng tổng quát:** Với $m$ dãy số không âm $(a_{1,i}), (a_{2,i}), \\dots, (a_{m,i})$ ($i = 1, \\dots, n$):\n    \n    $$\\left(\\sum_{i=1}^n a_{1,i}^m\\right)\\left(\\sum_{i=1}^n a_{2,i}^m\\right)\\dots\\left(\\sum_{i=1}^n a_{m,i}^m\\right) \\ge \\left(\\sum_{i=1}^n a_{1,i} a_{2,i} \\dots a_{m,i}\\right)^m$$\n- **Trường hợp 3 dãy ($m = 3$):**\n    \n    $$(a_1^3+a_2^3+a_3^3)(b_1^3+b_2^3+b_3^3)(c_1^3+c_2^3+c_3^3) \\ge (a_1b_1c_1 + a_2b_2c_2 + a_3b_3c_3)^3$$\n- **Dấu bằng:** Các bộ số $(a_{k,1}, a_{k,2}, \\dots, a_{k,n})$ đôi một tỉ lệ với nhau (hoặc có ít nhất một bộ toàn số $0$).\n    \n\n### 6. Bất đẳng thức trị tuyệt đối\n\n- **Dạng tổng quát:** Với mọi $a, b \\in \\mathbb{R}$:\n    \n    $$\\big\\vert{}\\vert{}a\\vert{} - \\vert{}b\\vert{}\\big\\vert{} \\le \\vert{}a + b\\vert{} \\le \\vert{}a\\vert{} + \\vert{}b\\vert{}$$\n- **Dấu bằng:**\n    \n    - Ở $\\vert{}a + b\\vert{} \\le \\vert{}a\\vert{} + \\vert{}b\\vert{}$: Khi $ab \\ge 0$.\n        \n    - Ở $\\big\\vert{}\\vert{}a\\vert{} - \\vert{}b\\vert{}\\big\\vert{} \\le \\vert{}a + b\\vert{}$: Khi $ab \\le 0$.\n        \n\n## II. Bất đẳng thức trong Hình học không gian & Tọa độ $Oxyz$\n\nTrong hình học không gian $Oxyz$, các bài toán Cực trị (Max/Min) hầu hết quy về **Bất đẳng thức vectơ** hoặc **Quan hệ đường vuông góc - đường xiên**.\n  \n\n### 1. Bất đẳng thức tam giác (Vectơ)\n\nVới mọi vectơ $\\vec{u} = (x_1; y_1; z_1)$ và $\\vec{v} = (x_2; y_2; z_2)$:\n  \n$$\\big\\vert{}\\vert{}\\vec{u}\\vert{} - \\vert{}\\vec{v}\\vert{}\\big\\vert{} \\le \\vert{}\\vec{u} + \\vec{v}\\vert{} \\le \\vert{}\\vec{u}\\vert{} + \\vert{}\\vec{v}\\vert{}$$\n\n- **Mở rộng cho 3 điểm $A, B, M$:**\n    \n    - $\\vert{}MA - MB\\vert{} \\le AB \\le MA + MB$\n        \n    - **Dấu bằng của $MA + MB = AB$:** Khi $M$ nằm trên **đoạn thẳng** $AB$ ($\\overrightarrow{MA}, \\overrightarrow{MB}$ ngược hướng).\n        \n    - **Dấu bằng của $\\vert{}MA - MB\\vert{} = AB$:** Khi $M$ nằm trên **đường thẳng** $AB$ nhưng **ngoài đoạn** $AB$ ($\\overrightarrow{MA}, \\overrightarrow{MB}$ cùng hướng).\n        \n    - _Lưu ý bài toán Max/Min:_\n        \n        - Tìm Min $(MA + MB)$ khi $A, B$ cùng phía mặt phẳng $(P)$: Lấy đối xứng $A'$ của $A$ qua $(P)$, khi đó $MA + MB = MA' + MB \\ge A'B$. Dấu bằng khi $M = A'B \\cap (P)$.\n            \n        - Tìm Max $\\vert{}MA - MB\\vert{}$ khi $A, B$ khác phía $(P)$: Lấy đối xứng $A'$ của $A$ qua $(P)$, khi đó $\\vert{}MA - MB\\vert{} = \\vert{}MA' - MB\\vert{} \\le A'B$. Dấu bằng khi $M = A'B \\cap (P)$.\n            \n\n### 2. Bất đẳng thức tích vô hướng (Tương đương Cauchy - Schwarz)\n\nVới hai vectơ $\\vec{u} = (x_1; y_1; z_1)$ và $\\vec{v} = (x_2; y_2; z_2)$:\n$$\\vert{}\\vec{u} \\cdot \\vec{v}\\vert{} \\le \\vert{}\\vec{u}\\vert{} \\cdot \\vert{}\\vec{v}\\vert{}$$\n$$\\Leftrightarrow \\vert{}x_1 x_2 + y_1 y_2 + z_1 z_2\\vert{} \\le \\sqrt{x_1^2 + y_1^2 + z_1^2} \\cdot \\sqrt{x_2^2 + y_2^2 + z_2^2}$$\n\n- **Dấu bằng:**\n    \n    - $\\vec{u} \\cdot \\vec{v} = \\vert{}\\vec{u}\\vert{} \\cdot \\vert{}\\vec{v}\\vert{}$ khi $\\vec{u}, \\vec{v}$ **cùng hướng** ($\\vec{u} = k\\vec{v}, k \\ge 0$).\n        \n    - $\\vec{u} \\cdot \\vec{v} = -\\vert{}\\vec{u}\\vert{} \\cdot \\vert{}\\vec{v}\\vert{}$ khi $\\vec{u}, \\vec{v}$ **ngược hướng** ($\\vec{u} = k\\vec{v}, k \\le 0$).\n        \n\n### 3. Bất đẳng thức về khoảng cách & góc (Đường vuông góc - đường xiên)\n\n1. **Điểm đến mặt phẳng:** Cho điểm $A$, đường thẳng $\\Delta$ đi qua $A$ và điểm $M \\in \\Delta$. Mặt phẳng $(P)$ thay đổi nhưng luôn chứa $\\Delta$:\n    \n    $$d(B, (P)) \\le d(B, \\Delta)$$\n    - **Dấu bằng:** Khi $BH \\perp (P)$ với $H$ là hình chiếu vuông góc của $B$ lên $\\Delta$ (tức mặt phẳng $(P)$ vuông góc với mặt phẳng $(B, \\Delta)$).\n        \n2. **Mặt phẳng chứa đường thẳng $\\Delta$ tạo với đường thẳng $d$ một góc lớn nhất:**\n    \n    $$\\sin \\big(d, (P)\\big) \\le \\sin \\big(d, \\Delta\\big) \\quad \\text{hoặc} \\quad \\text{tùy cấu hình}$$\n    \n    Cụ thể, với đường thẳng $d$ cố định và $(P)$ quay quanh $\\Delta$:\n    \n    - **Góc giữa $d$ và $(P)$ đạt Max** khi $(P) \\perp (Q)$ (với $(Q)$ là mặt phẳng chứa $d$ và có vectơ pháp tuyến vuông góc với hình chiếu...). Thực tế trong $Oxyz$, thường dùng công thức $\\sin\\varphi = \\frac{\\vert{}\\vec{u}_d \\cdot \\vec{n}_P\\vert{}}{\\vert{}\\vec{u}_d\\vert{} \\cdot \\vert{}\\vec{n}_P\\vert{}}$ kết hợp điều kiện $\\vec{n}_P \\cdot \\vec{u}_\\Delta = 0$ để đưa về hàm 1 biến hoặc Cauchy-Schwarz.\n        \n3. **Điểm $M$ di động trên mặt cầu $(S)$ tâm $I$, bán kính $R$:**\n    \n    - Với điểm $A$ bất kỳ:\n        \n        $$\\vert{}IA - R\\vert{} \\le AM \\le IA + R$$\n    - **Dấu bằng:** Khi $M$ là giao điểm của đường thẳng $IA$ với mặt cầu $(S)$ ($M$ gần $A$ nhất cho Min, xa $A$ nhất cho Max).\n        \n\n### 4. Bất đẳng thức cho Tứ diện & Khoảng cách (Hình học không gian cổ điển)\n\n- **Thể tích khối tứ diện $ABCD$:**\n    \n    $$V_{ABCD} = \\frac{1}{6} AB \\cdot CD \\cdot d(AB, CD) \\cdot \\sin(AB, CD) \\le \\frac{1}{6} AB \\cdot CD \\cdot d(AB, CD)$$\n    - **Dấu bằng:** Khi $AB \\perp CD$.\n        \n- **Tổng bình phương các cạnh và đoạn nối trung điểm (Công thức Leibniz / Tâm tỉ cự):** Gọi $G$ là trọng tâm tứ diện $ABCD$. Với mọi điểm $M$ trong không gian:\n    \n    $$MA^2 + MB^2 + MC^2 + MD^2 = 4MG^2 + (GA^2 + GB^2 + GC^2 + GD^2) \\ge GA^2 + GB^2 + GC^2 + GD^2$$\n    - **Tổng quát với hệ số $k_1, k_2, \\dots, k_n$** ($\\sum k_i \\ne 0$): Gọi $I$ là điểm tâm tỉ cự thỏa mãn $\\sum_{i=1}^n k_i \\overrightarrow{IA_i} = \\vec{0}$. Khi đó:\n        \n        $$\\sum_{i=1}^n k_i MA_i^2 = \\left(\\sum_{i=1}^n k_i\\right) MI^2 + \\sum_{i=1}^n k_i IA_i^2$$\n        - Nếu $\\sum k_i > 0$: Biểu thức đạt **Min** khi $MI$ nhỏ nhất.\n            \n        - Nếu $\\sum k_i < 0$: Biểu thức đạt **Max** khi $MI$ nhỏ nhất.",
+      "answer": "",
+      "solution": "",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-1798041111730",
+      "subtopicId": "sub-1798041072267",
+      "type": "question",
+      "title": "Ví dụ Cauchy",
+      "tags": [],
+      "content": "Cho hình hộp chữ nhật không nắp có 1 vách ngăn giữa. Hình hộp chữ nhật có chiều rộng a, chiều dài b, chiều cao c. Biết thể tích hình hộp chữ nhật là 1.296 đvtt. Tổng diện tích S của hình hộp chữ nhật có giá trị nhỏ nhất là bao nhiêu đvdt?",
+      "answer": "6.48",
+      "solution": "Ta có:\n$$S = ab + 2ac+3bc$$\nVới việc đề bài cho quá nhiều ẩn và quá ít dữ kiện, ta biết ta không thể quy các ẩn về một ẩn duy nhất để khảo sát hàm số. Thay vào đó, đó là dấu hiệu để ta sử dụng bất đẳng thức.\nChú ý ta thấy, đề bài cho giá trị của abc, còn ta cần tìm giá trị của ab + 2ac + 3bc, ta có thể nghĩ ngay đến BĐT Cauchy dạng 3 số do ab, ac và bc đều chắc chắn dương.\nTheo BĐT Cauchy, ta có:\n$$ab+2ac+3bc \\ge3 \\sqrt[3]{ab\\cdot2ac\\cdot3bc} \\\\ \\Leftrightarrow S \\ge 3\\sqrt[3]{6\\cdot(1.296)^2} = 6.48\\\\ \\Rightarrow \\fbox{6.48}$$\n",
+      "images": [],
+      "solutionImages": []
+    }
+  ],
+  "about": {
+    "title": "About me",
+    "content": "Đây là quyển sách của chàng kỹ sư Amprys, nhưng cô Weiny lại chôm nó và đem về trưng bày trên tủ sách nhà cổ. Thế là cả hai bọn họ cùng chung sống dưới một mái nhà.",
+    "images": []
+  }
+}
