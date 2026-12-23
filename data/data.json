@@ -41,6 +41,11 @@
       "id": "sub-1798041072267",
       "categoryId": "cat-calc",
       "name": "Bất đẳng thức"
+    },
+    {
+      "id": "sub-1798045307365",
+      "categoryId": "cat-prob",
+      "name": "Tổ hợp - Xác suất"
     }
   ],
   "items": [
@@ -161,6 +166,23 @@
       "answer": "6.48",
       "solution": "Ta có:\n$$S = ab + 2ac+3bc$$\nVới việc đề bài cho quá nhiều ẩn và quá ít dữ kiện, ta biết ta không thể quy các ẩn về một ẩn duy nhất để khảo sát hàm số. Thay vào đó, đó là dấu hiệu để ta sử dụng bất đẳng thức.\nChú ý ta thấy, đề bài cho giá trị của abc, còn ta cần tìm giá trị của ab + 2ac + 3bc, ta có thể nghĩ ngay đến BĐT Cauchy dạng 3 số do ab, ac và bc đều chắc chắn dương.\nTheo BĐT Cauchy, ta có:\n$$ab+2ac+3bc \\ge3 \\sqrt[3]{ab\\cdot2ac\\cdot3bc} \\\\ \\Leftrightarrow S \\ge 3\\sqrt[3]{6\\cdot(1.296)^2} = 6.48\\\\ \\Rightarrow \\fbox{6.48}$$\n",
       "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-1798045309971",
+      "subtopicId": "sub-1798045307365",
+      "type": "question",
+      "title": "Đưa bi (Thi thử TN NK-LTT 171126)",
+      "tags": [],
+      "content": "Hộp X có 5 bi đen và 5 bi trắng, hộp Y có 6 bi đen và 8 bi trắng. Bạn H lấy ngẫu nhiên 2 viên bi từ hộp X bỏ sang hộp Y , sau đó tiếp tục lấy ngẫu nhiên 3 viên bi từ hộp Y.\n[[img:1]]\nXét tính đúng sai của các mệnh đề sau:\nA. Xác suất để lấy được 2 viên bi trắng từ hộp X bằng $\\frac{1}{3}$\nB. Xác suất để lấy được 3 viên bi đen từ hộp Y bằng $\\frac{109}{1680}$\nC. Xác suất lấy được 2 viên bi đen và 1 viên bi trắng từ hộp Y bằng $\\frac{1693}{5040}$\nD. Biết rằng bạn H đã lấy được 2 viên bi đen và 1 viên bi trắng từ hộp Y, xác suất để 2 viên bi đen ấy là từ hộp X chuyển qua bằng $\\frac{448}{1693}$ ",
+      "answer": "A.S B.Đ C.Đ D.S",
+      "solution": "",
+      "images": [
+        {
+          "dataUrl": "data/images/img-1bee8c6ba0bde42e.jpg",
+          "caption": ""
+        }
+      ],
       "solutionImages": []
     }
   ],
