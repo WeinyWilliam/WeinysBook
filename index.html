@@ -221,20 +221,20 @@
             />
           </svg>
         </button>
-        <div
-          class="flex items-baseline gap-2.5 cursor-pointer"
-          onclick="goHome()"
-        >
+        <div class="flex flex-col items-start sm:flex-row sm:items-baseline sm:gap-2.5">
           <h1
-            class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink"
+            onclick="goHome()"
+            class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink cursor-pointer whitespace-nowrap"
           >
             Weiny's Book
           </h1>
-          <span
-            class="hidden md:inline-block text-[11px] font-medium uppercase tracking-widest text-inkMuted border-l border-borderWarm pl-2.5"
+          <button
+            type="button"
+            onclick="goHome()"
+            class="text-[11px] font-medium uppercase tracking-widest text-inkMuted hover:text-burgundy sm:border-l border-borderWarm sm:pl-2.5 whitespace-nowrap"
           >
-            Ghi chép &amp; Bài tập
-          </span>
+            About me
+          </button>
         </div>
       </div>
 
@@ -517,7 +517,7 @@
                 <input
                   id="ghPathInput"
                   type="text"
-                  value="data.json"
+                  value="data/data.json"
                   required
                   class="w-full px-3 py-2 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy font-mono"
                 />
@@ -853,6 +853,21 @@
       const DATA_STORAGE_KEY = "math_lib_v2_data";
       const DONE_STORAGE_KEY = "math_lib_v2_completed";
       const AUTH_STORAGE_KEY = "math_lib_v2_auth";
+      const META_STORAGE_KEY = "math_lib_v2_meta"; // { dirty, baseSha }
+      const BACKUP_STORAGE_KEY = "math_lib_v2_backup";
+
+      // Nơi lưu dữ liệu trên website (tính từ thư mục chứa index.html)
+      const DATA_PATH = "data/data.json";
+      const IMAGE_DIR = "data/images/";
+      const ABOUT_ID = "__about__";
+      const DEFAULT_ABOUT = {
+        title: "About me",
+        content:
+          "Chào mừng bạn đến với **Weiny's Book**, nơi lưu ghi chép lý thuyết và bài tập.",
+        images: [],
+      };
+      // Ảnh vừa tải lên nhưng GitHub Pages chưa kịp cập nhật
+      const imagePreviews = new Map();
 
       // Rich Academic Vietnamese Sample Data
       const DEFAULT_DATA = {
@@ -1042,11 +1057,14 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           token: "",
           repo: "",
           branch: "main",
-          path: "data.json",
+          path: DATA_PATH,
           username: "",
-          sha: "",
         },
         hasUnsavedChanges: false,
+        baseSha: "", // phiên bản data.json trên GitHub mà bản đang sửa dựa vào
+        revision: 0,
+        isPushing: false,
+        storageFailed: false,
         // Obsidian Editor state
         isEditing: false,
         editorViewMode: "split", // 'write' | 'split' | 'preview'
@@ -1056,7 +1074,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       };
 
       // ==================== INITIALIZATION ====================
-      document.addEventListener("DOMContentLoaded", () => {
+      document.addEventListener("DOMContentLoaded", async () => {
         loadLocalState();
         document
           .getElementById("mobileMenuBtn")
@@ -1071,13 +1089,15 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           const sourceObj =
             state.isEditing && state.draft
               ? state.draft
-              : state.data.items.find((i) => i.id === state.selectedItemId);
+              : state.selectedItemId === ABOUT_ID
+                ? state.data.about
+                : state.data.items.find((i) => i.id === state.selectedItemId);
           if (!sourceObj) return;
           const list =
             scope === "solimg" ? sourceObj.solutionImages : sourceObj.images;
           const imgObj = list && list[idx];
           if (imgObj && isSafeImageSrc(imgObj.dataUrl)) {
-            openLightbox(imgObj.dataUrl, imgObj.caption || "");
+            openLightbox(imageSrc(imgObj.dataUrl), imgObj.caption || "");
           }
         });
 
@@ -1092,70 +1112,179 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           }
         });
 
-        // Expand all categories & subtopics by default
+        // Ảnh chưa có trên website (vừa lưu xong): tải thẳng từ GitHub API
+        document.addEventListener("error", handleImageError, true);
+        window.addEventListener("beforeunload", (e) => {
+          if (state.storageFailed && state.hasUnsavedChanges) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+
+        document.getElementById("canvasContainer").innerHTML =
+          `<p class="py-24 text-center font-serif text-inkMuted">Đang tải dữ liệu...</p>`;
+        await loadData();
+
+        state.selectedItemId = ABOUT_ID;
+        refreshAll();
+      });
+
+      function refreshAll() {
         state.data.categories.forEach((c) => state.expandedCatIds.add(c.id));
         state.data.subtopics.forEach((s) => state.expandedSubIds.add(s.id));
-
-        if (state.data.items.length > 0) {
-          state.selectedItemId = state.data.items[0].id;
-        }
-
         renderHeaderAuth();
         populateQuestionFilters();
         renderStudySidebar();
         renderQuestionsSidebar();
         renderMainCanvas();
-      });
+      }
+
+      // ==================== DATA LOADING ====================
+      function normalizeData(d) {
+        if (
+          !d ||
+          !Array.isArray(d.categories) ||
+          !Array.isArray(d.subtopics) ||
+          !Array.isArray(d.items)
+        )
+          return null;
+        d.about = { ...structuredClone(DEFAULT_ABOUT), ...(d.about || {}) };
+        return d;
+      }
+
+      function readStoredData(key) {
+        try {
+          return normalizeData(JSON.parse(localStorage.getItem(key)));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function sameData(a, b) {
+        return JSON.stringify(a) === JSON.stringify(b);
+      }
 
       function loadLocalState() {
-        try {
-          const rawData = localStorage.getItem(DATA_STORAGE_KEY);
-          if (rawData) {
-            const parsed = JSON.parse(rawData);
-            if (
-              parsed &&
-              Array.isArray(parsed.categories) &&
-              Array.isArray(parsed.subtopics) &&
-              Array.isArray(parsed.items)
-            ) {
-              state.data = parsed;
-            } else {
-              state.data = structuredClone(DEFAULT_DATA);
-            }
-          } else {
-            state.data = structuredClone(DEFAULT_DATA);
-          }
-        } catch (e) {
-          state.data = structuredClone(DEFAULT_DATA);
-        }
-
         try {
           const rawDone = localStorage.getItem(DONE_STORAGE_KEY);
           if (rawDone) state.completedIds = new Set(JSON.parse(rawDone));
         } catch (e) {}
 
         try {
-          const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY);
-          if (rawAuth) {
-            const parsedAuth = JSON.parse(rawAuth);
-            if (parsedAuth && parsedAuth.mode)
-              state.auth = { ...state.auth, ...parsedAuth };
+          const parsedAuth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+          if (parsedAuth && parsedAuth.mode) {
+            state.auth = { ...state.auth, ...parsedAuth };
+            // Phiên đăng nhập cũ dùng data.json ở thư mục gốc
+            if (state.auth.path === "data.json") state.auth.path = DATA_PATH;
           }
         } catch (e) {}
       }
 
-      function saveDataLocally(markDirty = true) {
+      async function loadData() {
+        const stored = readStoredData(DATA_STORAGE_KEY);
+        let meta = null;
+        try {
+          meta = JSON.parse(localStorage.getItem(META_STORAGE_KEY));
+        } catch (e) {}
+
+        // Người đang soạn có thay đổi chưa lưu: giữ nguyên bản trong máy
+        if (isEditor() && stored && meta?.dirty) {
+          state.data = stored;
+          state.hasUnsavedChanges = true;
+          state.baseSha = meta.baseSha || "";
+          return;
+        }
+
+        let remote = null;
+        let sha = "";
+        try {
+          if (state.auth.mode === "github") {
+            const file = await fetchRemoteData(state.auth);
+            if (file) ({ data: remote, sha } = file);
+          }
+        } catch (e) {
+          showToast("Không tải được từ GitHub API: " + e.message);
+        }
+        if (!remote) {
+          try {
+            const res = await fetch(`${DATA_PATH}?t=${Date.now()}`, {
+              cache: "no-store",
+            });
+            if (res.ok) remote = normalizeData(await res.json());
+          } catch (e) {}
+        }
+
+        if (!remote) {
+          state.data =
+            stored || normalizeData(structuredClone(DEFAULT_DATA));
+          state.hasUnsavedChanges = Boolean(meta?.dirty);
+          state.baseSha = meta?.baseSha || "";
+          return;
+        }
+
+        // Dữ liệu từ phiên bản web cũ (chưa có META): không tự ý ghi đè
+        if (stored && !meta && !sameData(stored, remote)) {
+          try {
+            localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(stored));
+          } catch (e) {}
+          if (
+            isEditor() &&
+            confirm(
+              "Trình duyệt này đang có dữ liệu khác với dữ liệu trên website.\n\nOK: giữ bản trong trình duyệt (rồi bấm Lưu lên GitHub).\nHủy: dùng bản trên website.",
+            )
+          ) {
+            state.data = stored;
+            state.hasUnsavedChanges = true;
+            state.baseSha = sha;
+            saveMeta();
+            persistData();
+            return;
+          }
+        }
+
+        state.data = remote;
+        state.baseSha = sha;
+        state.hasUnsavedChanges = false;
+        // Người xem không được ghi đè bản nháp chưa lưu
+        if (!meta?.dirty) {
+          persistData();
+          saveMeta();
+        }
+      }
+
+      function persistData() {
         try {
           localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state.data));
+          state.storageFailed = false;
+          return true;
         } catch (e) {
+          state.storageFailed = true;
+          return false;
+        }
+      }
+
+      function saveMeta() {
+        try {
+          localStorage.setItem(
+            META_STORAGE_KEY,
+            JSON.stringify({
+              dirty: state.hasUnsavedChanges,
+              baseSha: state.baseSha,
+            }),
+          );
+        } catch (e) {}
+      }
+
+      function saveDataLocally() {
+        state.revision++;
+        state.hasUnsavedChanges = true;
+        if (!persistData()) {
           showToast(
-            "Cảnh báo: Bộ nhớ trình duyệt gần đầy. Hãy nén bớt ảnh hoặc lưu lên GitHub.",
+            "Bộ nhớ trình duyệt đã đầy. Hãy lưu lên GitHub trước khi đóng trang.",
           );
         }
-        if (markDirty) {
-          state.hasUnsavedChanges = true;
-          renderHeaderAuth();
-        }
+        saveMeta();
+        renderHeaderAuth();
       }
 
       function saveCompletedLocally() {
@@ -1208,7 +1337,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           qQuickAdd.classList.add("hidden");
           area.innerHTML = `
           <button onclick="openLoginModal()" class="text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded border border-burgundy/40 bg-burgundyLight text-burgundy hover:bg-burgundy hover:text-white transition-colors whitespace-nowrap">
-            Đăng nhập chỉnh sửa
+            Đăng nhập<span class="hidden sm:inline">&nbsp;chỉnh sửa</span>
           </button>
         `;
         }
@@ -1243,6 +1372,54 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         showToast("Đã bật chế độ chỉnh sửa thử (dữ liệu lưu tại trình duyệt).");
       }
 
+      async function githubApi(auth, endpoint, options = {}) {
+        const res = await fetch(
+          `https://api.github.com/repos/${auth.repo}${endpoint}`,
+          {
+            method: options.method || "GET",
+            cache: "no-store",
+            headers: {
+              Authorization: `Bearer ${auth.token}`,
+              Accept: options.accept || "application/vnd.github+json",
+              ...(options.body ? { "Content-Type": "application/json" } : {}),
+            },
+            body: options.body ? JSON.stringify(options.body) : undefined,
+          },
+        );
+        if (!res.ok) {
+          let detail = "";
+          try {
+            detail = (await res.json()).message;
+          } catch (e) {}
+          const err = new Error(`GitHub ${res.status}: ${detail}`);
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      // Trả về { data, sha } hoặc null nếu file chưa tồn tại.
+      // Đọc qua blob API nên file lớn hơn 1MB vẫn tải được.
+      async function fetchRemoteData(auth) {
+        let file;
+        try {
+          file = await githubApi(
+            auth,
+            `/contents/${auth.path}?ref=${encodeURIComponent(auth.branch)}`,
+            { accept: "application/vnd.github.object+json" },
+          );
+        } catch (e) {
+          if (e.status === 404) return null;
+          throw e;
+        }
+        const blob = await githubApi(auth, `/git/blobs/${file.sha}`);
+        const data = normalizeData(
+          JSON.parse(decodeBase64UTF8(blob.content.replace(/\n/g, ""))),
+        );
+        if (!data) throw new Error(`File ${auth.path} không đúng cấu trúc.`);
+        return { data, sha: file.sha };
+      }
+
       async function handleGithubLogin(e) {
         e.preventDefault();
         const token = document.getElementById("ghTokenInput").value.trim();
@@ -1250,7 +1427,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         const branch =
           document.getElementById("ghBranchInput").value.trim() || "main";
         const path =
-          document.getElementById("ghPathInput").value.trim() || "data.json";
+          document.getElementById("ghPathInput").value.trim() || DATA_PATH;
         const errBox = document.getElementById("loginError");
         const submitBtn = document.getElementById("ghLoginSubmitBtn");
 
@@ -1259,6 +1436,10 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         submitBtn.textContent = "Đang xác thực...";
 
         try {
+          if (path !== DATA_PATH && !path.endsWith("/" + DATA_PATH))
+            throw new Error(
+              `Đường dẫn JSON phải là ${DATA_PATH} (hoặc docs/${DATA_PATH}).`,
+            );
           const res = await fetch("https://api.github.com/user", {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -1268,65 +1449,59 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           if (!res.ok) throw new Error("Token không hợp lệ hoặc đã hết hạn.");
           const user = await res.json();
 
-          // Try loading existing data.json from repository
-          let sha = "";
-          const contentUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
-          const fileRes = await fetch(contentUrl, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/vnd.github+json",
-            },
-          });
-          if (fileRes.ok) {
-            const fileJson = await fileRes.json();
-            sha = fileJson.sha || "";
-            const decoded = decodeBase64UTF8(
-              fileJson.content.replace(/\n/g, ""),
-            );
-            const remoteData = JSON.parse(decoded);
-            if (remoteData && Array.isArray(remoteData.categories)) {
-              state.data = remoteData;
-              state.data.categories.forEach((c) =>
-                state.expandedCatIds.add(c.id),
-              );
-              state.data.subtopics.forEach((s) =>
-                state.expandedSubIds.add(s.id),
-              );
-              if (state.data.items.length > 0)
-                state.selectedItemId = state.data.items[0].id;
-              saveDataLocally(false);
-            }
-          }
-
-          state.auth = {
+          const auth = {
             mode: "github",
             token,
             repo,
             branch,
             path,
             username: user.login,
-            sha,
           };
-          state.hasUnsavedChanges = false;
-          localStorage.setItem(
-            AUTH_STORAGE_KEY,
-            JSON.stringify({
-              mode: "github",
-              token,
-              repo,
-              branch,
-              path,
-              username: user.login,
-              sha,
-            }),
-          );
+          try {
+            await githubApi(auth, `/git/ref/heads/${branch}`);
+          } catch (err) {
+            if (err.status === 404)
+              throw new Error(
+                "Không tìm thấy repo hoặc branch (kiểm tra cả quyền của token).",
+              );
+            throw err;
+          }
+          const file = await fetchRemoteData(auth);
 
+          state.auth = auth;
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+
+          if (!file) {
+            // Repo chưa có file dữ liệu: lần lưu đầu tiên sẽ tạo
+            state.baseSha = "";
+            saveDataLocally();
+          } else {
+            const draft = state.hasUnsavedChanges
+              ? state.data
+              : readStoredData(DATA_STORAGE_KEY);
+            let meta = null;
+            try {
+              meta = JSON.parse(localStorage.getItem(META_STORAGE_KEY));
+            } catch (err) {}
+            const keepDraft =
+              meta?.dirty &&
+              draft &&
+              !sameData(draft, file.data) &&
+              confirm(
+                "Trình duyệt này có thay đổi chưa lưu lên GitHub.\n\nOK: giữ thay đổi đó.\nHủy: bỏ, tải bản trên GitHub.",
+              );
+            state.data = keepDraft ? draft : file.data;
+            state.baseSha = keepDraft ? meta.baseSha || "" : file.sha;
+            state.hasUnsavedChanges = Boolean(keepDraft);
+            persistData();
+            saveMeta();
+          }
+
+          state.isEditing = false;
+          state.draft = null;
+          state.selectedItemId = ABOUT_ID;
           closeLoginModal();
-          renderHeaderAuth();
-          populateQuestionFilters();
-          renderStudySidebar();
-          renderQuestionsSidebar();
-          renderMainCanvas();
+          refreshAll();
           showToast(`Đăng nhập GitHub thành công: @${user.login}`);
         } catch (err) {
           errBox.textContent =
@@ -1338,57 +1513,151 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         }
       }
 
+      function allImageObjects(data) {
+        return [
+          ...(data.about?.images || []),
+          ...data.items.flatMap((i) => [
+            ...(i.images || []),
+            ...(i.solutionImages || []),
+          ]),
+        ];
+      }
+
+      async function hashHex(algorithm, bytes) {
+        const digest = await crypto.subtle.digest(algorithm, bytes);
+        return [...new Uint8Array(digest)]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      // Mã SHA mà Git gán cho nội dung một file
+      function gitBlobSha(text) {
+        const body = new TextEncoder().encode(text);
+        const head = new TextEncoder().encode(`blob ${body.length}\0`);
+        const all = new Uint8Array(head.length + body.length);
+        all.set(head);
+        all.set(body, head.length);
+        return hashHex("SHA-1", all);
+      }
+
+      // Lưu data.json và ảnh trong MỘT commit
       async function pushToGitHub() {
-        if (state.auth.mode !== "github") return;
-        const { token, repo, branch, path } = state.auth;
-        const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+        if (state.auth.mode !== "github" || state.isPushing) return;
+        state.isPushing = true;
+        const auth = { ...state.auth };
+        const { branch, path } = auth;
+        const prefix = path.slice(0, -DATA_PATH.length); // "" hoặc "docs/"
+        const revision = state.revision;
+        const snapshot = structuredClone(state.data);
 
         try {
           showToast("Đang lưu lên GitHub...");
-          let sha = state.auth.sha;
-          const getRes = await fetch(
-            `${url}?ref=${encodeURIComponent(branch)}`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/vnd.github+json",
-              },
-            },
+          const ref = await githubApi(auth, `/git/ref/heads/${branch}`);
+          const head = await githubApi(auth, `/git/commits/${ref.object.sha}`);
+          const tree = await githubApi(
+            auth,
+            `/git/trees/${head.tree.sha}?recursive=1`,
           );
-          if (getRes.ok) {
-            const existing = await getRes.json();
-            sha = existing.sha;
+          const existing = new Map(tree.tree.map((t) => [t.path, t.sha]));
+
+          const remoteSha = existing.get(path) || "";
+          if (
+            remoteSha &&
+            remoteSha !== state.baseSha &&
+            !confirm(
+              "Dữ liệu trên GitHub đã thay đổi (có thể bạn đã sửa từ máy khác).\n\nOK: ghi đè bằng bản đang mở.\nHủy: không lưu.",
+            )
+          )
+            return;
+
+          const changes = [];
+          const uploaded = new Map(); // data URL -> đường dẫn ảnh
+          for (const img of allImageObjects(snapshot)) {
+            const match = /^data:image\/(\w+);base64,(.+)$/s.exec(
+              img.dataUrl || "",
+            );
+            if (!match) continue;
+            if (!uploaded.has(img.dataUrl)) {
+              const ext = match[1].toLowerCase().replace("jpeg", "jpg");
+              const hash = await hashHex(
+                "SHA-256",
+                new TextEncoder().encode(match[2]),
+              );
+              const file = `${IMAGE_DIR}img-${hash.slice(0, 16)}.${ext}`;
+              if (!existing.has(prefix + file)) {
+                const blob = await githubApi(auth, "/git/blobs", {
+                  method: "POST",
+                  body: { content: match[2], encoding: "base64" },
+                });
+                changes.push({
+                  path: prefix + file,
+                  mode: "100644",
+                  type: "blob",
+                  sha: blob.sha,
+                });
+              }
+              uploaded.set(img.dataUrl, file);
+              imagePreviews.set(file, img.dataUrl);
+            }
+            img.dataUrl = uploaded.get(img.dataUrl);
           }
 
-          const body = {
-            message: `Cập nhật Thư viện toán học (${new Date().toLocaleString("vi-VN")})`,
-            content: encodeBase64UTF8(JSON.stringify(state.data, null, 2)),
-            branch,
-          };
-          if (sha) body.sha = sha;
-
-          const putRes = await fetch(url, {
-            method: "PUT",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/vnd.github+json",
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(body),
+          const json = JSON.stringify(snapshot, null, 2);
+          changes.push({
+            path,
+            mode: "100644",
+            type: "blob",
+            content: json,
           });
 
-          if (!putRes.ok) {
-            const errText = await putRes.text();
-            throw new Error(`Lưu thất bại (${putRes.status}): ${errText}`);
+          // Xóa ảnh không còn bài nào dùng (vẫn còn trong lịch sử Git)
+          for (const filePath of existing.keys()) {
+            const rel = filePath.slice(prefix.length);
+            if (
+              filePath.startsWith(prefix + IMAGE_DIR) &&
+              /^img-[0-9a-f]{16}\.\w+$/.test(rel.slice(IMAGE_DIR.length)) &&
+              !json.includes(rel)
+            )
+              changes.push({
+                path: filePath,
+                mode: "100644",
+                type: "blob",
+                sha: null,
+              });
           }
-          const putJson = await putRes.json();
-          state.auth.sha = putJson.content?.sha || sha;
-          state.hasUnsavedChanges = false;
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.auth));
-          renderHeaderAuth();
-          showToast("Đã đồng bộ dữ liệu lên GitHub thành công!");
+
+          const newTree = await githubApi(auth, "/git/trees", {
+            method: "POST",
+            body: { base_tree: head.tree.sha, tree: changes },
+          });
+          const commit = await githubApi(auth, "/git/commits", {
+            method: "POST",
+            body: {
+              message: `Cập nhật Thư viện toán học (${new Date().toLocaleString("vi-VN")})`,
+              tree: newTree.sha,
+              parents: [ref.object.sha],
+            },
+          });
+          await githubApi(auth, `/git/refs/heads/${branch}`, {
+            method: "PATCH",
+            body: { sha: commit.sha, force: false },
+          });
+
+          // Thay ảnh base64 trong máy bằng đường dẫn file
+          for (const img of allImageObjects(state.data)) {
+            if (uploaded.has(img.dataUrl))
+              img.dataUrl = uploaded.get(img.dataUrl);
+          }
+          state.baseSha = await gitBlobSha(json);
+          state.hasUnsavedChanges = state.revision !== revision;
+          persistData();
+          saveMeta();
+          showToast("Đã lưu lên GitHub. Web công khai cập nhật sau ít phút.");
         } catch (err) {
           showToast(err.message || "Lỗi khi lưu lên GitHub.");
+        } finally {
+          state.isPushing = false;
+          renderHeaderAuth();
         }
       }
 
@@ -1400,9 +1669,8 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           token: "",
           repo: "",
           branch: "main",
-          path: "data.json",
+          path: DATA_PATH,
           username: "",
-          sha: "",
         };
         localStorage.removeItem(AUTH_STORAGE_KEY);
         renderHeaderAuth();
@@ -1429,9 +1697,12 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       function goHome() {
         state.isEditing = false;
         state.draft = null;
-        if (state.data.items.length > 0)
-          state.selectedItemId = state.data.items[0].id;
+        state.selectedItemId = ABOUT_ID;
+        renderStudySidebar();
+        renderQuestionsSidebar();
         renderMainCanvas();
+        document.getElementById("mainCanvas").scrollTop = 0;
+        toggleMobileSidebar(false);
       }
 
       function toggleMobileSidebar(open) {
@@ -1786,6 +2057,11 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           (i) => i.id === state.selectedItemId,
         );
 
+        if (state.selectedItemId === ABOUT_ID) {
+          renderAbout(container);
+          return;
+        }
+
         if (!item) {
           container.innerHTML = `
           <div class="py-24 text-center space-y-4">
@@ -1814,41 +2090,6 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               <button onclick="state.showTags=true;renderReader();" class="text-xs italic font-medium px-3 py-1 rounded-full border border-burgundy/40 text-burgundy bg-burgundyLight hover:bg-burgundy/10">Hiện thẻ (${tags.length})</button>
             </div>`
             : "";
-
-        const renderContentWithImages = (text, images, prefix) => {
-          const usedIndices = new Set();
-          const parsedHtml = parseMarkdown(text, {
-            images: images || [],
-            prefix,
-            usedIndices,
-          });
-          const leftover = (images || [])
-            .map((img, i) => ({ img, num: i + 1 }))
-            .filter(
-              (x) => !usedIndices.has(x.num) && isSafeImageSrc(x.img?.dataUrl),
-            );
-          const galleryHtml =
-            leftover.length > 0
-              ? `
-          <div class="my-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${leftover
-              .map(
-                ({ img, num }) => `
-              <figure class="bg-white border border-borderWarm rounded p-2 shadow-sm">
-                <img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.caption || "Hình minh họa")}"
-                  data-lightbox-index="${num - 1}"
-                  data-lightbox-scope="${escapeHtml(prefix)}"
-                  class="w-full max-h-72 object-contain rounded cursor-zoom-in mx-auto">
-                ${img.caption ? `<figcaption class="mt-1.5 text-center text-xs font-serif italic text-inkMuted">${escapeHtml(img.caption)}</figcaption>` : ""}
-              </figure>
-            `,
-              )
-              .join("")}
-          </div>
-        `
-              : "";
-          return parsedHtml + galleryHtml;
-        };
 
         let bodyHtml = "";
         if (item.type === "theory") {
@@ -1927,6 +2168,77 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       `;
 
         renderMath(container);
+      }
+
+      function renderContentWithImages(text, images, prefix) {
+        const usedIndices = new Set();
+        const parsedHtml = parseMarkdown(text, {
+          images: images || [],
+          prefix,
+          usedIndices,
+        });
+        const leftover = (images || [])
+          .map((img, i) => ({ img, num: i + 1 }))
+          .filter(
+            (x) => !usedIndices.has(x.num) && isSafeImageSrc(x.img?.dataUrl),
+          );
+        const galleryHtml =
+          leftover.length > 0
+            ? `
+          <div class="my-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${leftover
+              .map(
+                ({ img, num }) => `
+              <figure class="bg-white border border-borderWarm rounded p-2 shadow-sm">
+                <img src="${escapeHtml(imageSrc(img.dataUrl))}" alt="${escapeHtml(img.caption || "Hình minh họa")}"
+                  data-lightbox-index="${num - 1}"
+                  data-lightbox-scope="${escapeHtml(prefix)}"
+                  class="w-full max-h-72 object-contain rounded cursor-zoom-in mx-auto">
+                ${img.caption ? `<figcaption class="mt-1.5 text-center text-xs font-serif italic text-inkMuted">${escapeHtml(img.caption)}</figcaption>` : ""}
+              </figure>
+            `,
+              )
+              .join("")}
+          </div>
+        `
+            : "";
+        return parsedHtml + galleryHtml;
+      }
+
+      function renderAbout(container) {
+        const about = state.data.about;
+        container.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-4 text-xs text-inkMuted">
+          <span>Giới thiệu</span>
+          ${isEditor() ? `<button onclick="startEditAbout()" class="font-medium text-burgundy hover:underline">Chỉnh sửa</button>` : ""}
+        </div>
+        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-ink leading-tight tracking-tight">${escapeHtml(about.title)}</h2>
+        <hr class="my-6 border-0 h-[1.5px] bg-burgundy">
+        <div class="math-prose">${renderContentWithImages(about.content, about.images, "img")}</div>
+      `;
+        renderMath(container);
+      }
+
+      function startEditAbout() {
+        if (!isEditor()) return;
+        const about = state.data.about;
+        state.draft = {
+          isAbout: true,
+          type: "theory",
+          title: about.title,
+          tagsText: "",
+          content: about.content || "",
+          answer: "",
+          solution: "",
+          images: structuredClone(about.images || []),
+          solutionImages: [],
+        };
+        state.isEditing = true;
+        state.editorViewMode = "split";
+        state.lastFocusedTextareaId = "editorContentArea";
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderObsidianEditor();
       }
 
       function toggleCompleted(itemId) {
@@ -2009,6 +2321,19 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           showToast("Vui lòng nhập tiêu đề bài viết / câu hỏi.");
           return;
         }
+        if (d.isAbout) {
+          state.data.about = {
+            title: d.title.trim(),
+            content: d.content,
+            images: d.images || [],
+          };
+          state.isEditing = false;
+          state.draft = null;
+          saveDataLocally();
+          renderMainCanvas();
+          showToast("Đã lưu trang About me.");
+          return;
+        }
         const payload = {
           id: d.id,
           subtopicId: d.subtopicId,
@@ -2041,7 +2366,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
 
         state.isEditing = false;
         state.draft = null;
-        saveDataLocally(true);
+        saveDataLocally();
         renderStudySidebar();
         renderQuestionsSidebar();
         renderMainCanvas();
@@ -2089,7 +2414,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
                 <button type="button" onclick="removeDraftImage('${targetKey}', ${idx})"
                   class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-700 text-white text-xs leading-none flex items-center justify-center shadow hover:bg-red-800">&times;</button>
                 <div class="text-[10px] font-mono text-inkMuted text-center bg-sidebar rounded py-0.5">[[${prefix}:${idx + 1}]]</div>
-                <img src="${escapeHtml(img.dataUrl)}" class="w-full h-24 object-contain rounded bg-stone-50">
+                <img src="${escapeHtml(imageSrc(img.dataUrl))}" class="w-full h-24 object-contain rounded bg-stone-50">
                 <input type="text" value="${escapeHtml(img.caption || "")}" placeholder="Chú thích ảnh..."
                   oninput="updateDraftImageCaption('${targetKey}', ${idx}, this.value);updateLivePreview();"
                   class="w-full text-[11px] px-1.5 py-0.5 border border-borderWarm/70 rounded focus:outline-none focus:border-burgundy">
@@ -2123,7 +2448,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           </div>
 
           <!-- Metadata Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="${d.isAbout ? "hidden" : ""} grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Loại nội dung</label>
               <select onchange="state.draft.type=this.value;renderObsidianEditor();" class="w-full px-3 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">
@@ -2144,7 +2469,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               class="w-full bg-transparent border-b border-borderWarm pb-2 font-serif font-bold text-3xl text-ink focus:outline-none focus:border-burgundy placeholder:text-stone-400">
             <input type="text" value="${escapeHtml(d.tagsText)}" oninput="state.draft.tagsText=this.value"
               placeholder="Thẻ (cách nhau bằng dấu phẩy): đạo hàm, phương tích, giới hạn..."
-              class="w-full bg-transparent text-xs text-inkMuted focus:outline-none placeholder:text-stone-400">
+              class="${d.isAbout ? "hidden" : ""} w-full bg-transparent text-xs text-inkMuted focus:outline-none placeholder:text-stone-400">
           </div>
 
           <!-- Formatting Toolbar -->
@@ -2268,7 +2593,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               leftover
                 .map(
                   ({ img, num }) =>
-                    `<figure class="border border-borderWarm rounded p-1.5 bg-paper"><img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.caption || "Hình minh họa")}" data-lightbox-index="${num - 1}" data-lightbox-scope="${escapeHtml(prefix)}" class="max-h-56 mx-auto object-contain rounded cursor-zoom-in">${img.caption ? `<figcaption class="text-center text-xs italic text-inkMuted mt-1">${escapeHtml(img.caption)}</figcaption>` : ""}</figure>`,
+                    `<figure class="border border-borderWarm rounded p-1.5 bg-paper"><img src="${escapeHtml(imageSrc(img.dataUrl))}" alt="${escapeHtml(img.caption || "Hình minh họa")}" data-lightbox-index="${num - 1}" data-lightbox-scope="${escapeHtml(prefix)}" class="max-h-56 mx-auto object-contain rounded cursor-zoom-in">${img.caption ? `<figcaption class="text-center text-xs italic text-inkMuted mt-1">${escapeHtml(img.caption)}</figcaption>` : ""}</figure>`,
                 )
                 .join("") +
               `</div>`;
@@ -2513,7 +2838,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           state.data.categories.push({ id: newId, name, description });
           state.expandedCatIds.add(newId);
         }
-        saveDataLocally(true);
+        saveDataLocally();
         populateQuestionFilters();
         renderStudySidebar();
         renderMainCanvas();
@@ -2536,10 +2861,13 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         state.data.items = state.data.items.filter(
           (i) => !subIds.includes(i.subtopicId),
         );
-        if (!state.data.items.some((i) => i.id === state.selectedItemId)) {
+        if (
+          state.selectedItemId !== ABOUT_ID &&
+          !state.data.items.some((i) => i.id === state.selectedItemId)
+        ) {
           state.selectedItemId = state.data.items[0]?.id || null;
         }
-        saveDataLocally(true);
+        saveDataLocally();
         populateQuestionFilters();
         renderStudySidebar();
         renderQuestionsSidebar();
@@ -2592,7 +2920,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           state.expandedCatIds.add(categoryId);
           state.expandedSubIds.add(newId);
         }
-        saveDataLocally(true);
+        saveDataLocally();
         populateQuestionFilters();
         renderStudySidebar();
         renderMainCanvas();
@@ -2607,10 +2935,13 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         state.data.items = state.data.items.filter(
           (i) => i.subtopicId !== subId,
         );
-        if (!state.data.items.some((i) => i.id === state.selectedItemId)) {
+        if (
+          state.selectedItemId !== ABOUT_ID &&
+          !state.data.items.some((i) => i.id === state.selectedItemId)
+        ) {
           state.selectedItemId = state.data.items[0]?.id || null;
         }
-        saveDataLocally(true);
+        saveDataLocally();
         populateQuestionFilters();
         renderStudySidebar();
         renderQuestionsSidebar();
@@ -2624,7 +2955,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         saveCompletedLocally();
         if (state.selectedItemId === itemId)
           state.selectedItemId = state.data.items[0]?.id || null;
-        saveDataLocally(true);
+        saveDataLocally();
         renderStudySidebar();
         renderQuestionsSidebar();
         renderMainCanvas();
@@ -2645,8 +2976,35 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       function isSafeImageSrc(src = "") {
         return (
           /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(src) ||
-          /^https?:\/\//i.test(src)
+          /^https?:\/\//i.test(src) ||
+          /^blob:/i.test(src) ||
+          /^data\/images\/[\w-]+\.(png|jpe?g|gif|webp|avif)$/i.test(src)
         );
+      }
+
+      function imageSrc(src) {
+        return imagePreviews.get(src) || src;
+      }
+
+      async function handleImageError(e) {
+        const el = e.target;
+        if (!el || el.tagName !== "IMG" || state.auth.mode !== "github") return;
+        const src = el.getAttribute("src") || "";
+        if (!src.startsWith(IMAGE_DIR) || !isSafeImageSrc(src)) return;
+        try {
+          const auth = state.auth;
+          const prefix = auth.path.slice(0, -DATA_PATH.length);
+          const file = await githubApi(
+            auth,
+            `/contents/${prefix}${src}?ref=${encodeURIComponent(auth.branch)}`,
+            { accept: "application/vnd.github.object+json" },
+          );
+          const blob = await githubApi(auth, `/git/blobs/${file.sha}`);
+          const ext = src.split(".").pop().replace("jpg", "jpeg");
+          const url = `data:image/${ext};base64,${blob.content.replace(/\n/g, "")}`;
+          imagePreviews.set(src, url);
+          el.src = url;
+        } catch (err) {}
       }
 
       function renderMath(el) {
@@ -2691,7 +3049,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             const imgObj = images[num - 1];
             if (imgObj && isSafeImageSrc(imgObj.dataUrl)) {
               usedIndices.add(num);
-              const safeSrc = escapeHtml(imgObj.dataUrl);
+              const safeSrc = escapeHtml(imageSrc(imgObj.dataUrl));
               const safeAlt = escapeHtml(imgObj.caption || "Hình minh họa");
               const safeCaption = imgObj.caption
                 ? escapeHtml(imgObj.caption)

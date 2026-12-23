@@ -1,4 +1,9 @@
 {
+  "about": {
+    "title": "About me",
+    "content": "Chào mừng bạn đến với **Weiny's Book**, nơi lưu ghi chép lý thuyết và bài tập.",
+    "images": []
+  },
   "categories": [
     {
       "id": "cat-calc",
