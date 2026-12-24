@@ -14,6 +14,11 @@
       "id": "cat-prob",
       "name": "Xác suất",
       "description": "Tổ hợp, biến cố, xác suất có điều kiện và công thức Bayes."
+    },
+    {
+      "id": "cat-1798112567697",
+      "name": "Đại số và Tiền giải tích",
+      "description": "Về các kỹ thuật giải nền tảng cho giải tích."
     }
   ],
   "subtopics": [
@@ -46,6 +51,11 @@
       "id": "sub-1798045307365",
       "categoryId": "cat-prob",
       "name": "Tổ hợp - Xác suất"
+    },
+    {
+      "id": "sub-1798112644526",
+      "categoryId": "cat-1798112567697",
+      "name": "Kỹ thuật giải căn bản"
     }
   ],
   "items": [
@@ -184,6 +194,18 @@
         }
       ],
       "solutionImages": []
+    },
+    {
+      "id": "item-1798112646266",
+      "subtopicId": "sub-1798112644526",
+      "type": "theory",
+      "title": "Các mánh giải phương trình đa thức",
+      "tags": [],
+      "content": "# Giới thiệu\nPhương trình đa thức là dạng phương trình bình thường, được mô tả đầy đủ bằng các toán tử cộng, trừ, nhân, chia, luỹ thừa.\nBài viết này là về những kỹ thuật giải phương trình đa thức sao cho nhanh và chuẩn xác.\n",
+      "answer": "",
+      "solution": "",
+      "images": [],
+      "solutionImages": []
     }
   ],
   "about": {
@@ -199,7 +221,24 @@
       "images": [],
       "pinned": true,
       "publishedAt": ""
+    },
+    {
+      "id": "about-1798126157520",
+      "title": "Đêm giáng sinh.",
+      "content": "\n\"Amprys! Anh đã chuẩn bị xong đồ ăn chưa?\"\n\"Rồi. Em cũng có thể đem bánh ra rồi đó.\"\nTrong căn nhà được cơ quan cấp, bọn tôi đón một đêm giáng sinh nho nhỏ với một vài món ăn, một đĩa bánh quy và một vài đồ trang trí treo trên tường.\nTiết trời se lạnh những ngày cuối năm. Tôi và anh được ngồi tại đây vào lúc này, tận hưởng món ăn ấm áp và đĩa bánh ngọt, thế cũng là điều hạnh phúc nhất rồi.",
+      "images": [],
+      "pinned": false,
+      "publishedAt": "2026-12-24T22:29"
     }
   ],
-  "updates": []
+  "updates": [
+    {
+      "id": "upd-1798126139087-2j23",
+      "itemId": "item-1798112646266",
+      "title": "Các mánh giải phương trình đa thức",
+      "type": "theory",
+      "action": "new",
+      "timestamp": "2026-12-24T15:28:59.087Z"
+    }
+  ]
 }
