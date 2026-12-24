@@ -221,16 +221,38 @@
             />
           </svg>
         </button>
+        <button
+          id="desktopSidebarToggleBtn"
+          type="button"
+          onclick="toggleDesktopSidebar()"
+          class="hidden lg:inline-flex p-2 -ml-2 rounded border border-borderWarm text-ink hover:bg-sidebar transition-colors"
+          aria-label="Thu gọn danh mục"
+          title="Thu gọn danh mục"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
         <div class="flex flex-col items-start sm:flex-row sm:items-baseline sm:gap-2.5">
           <h1
-            onclick="goHome()"
+            onclick="goStudy()"
             class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink cursor-pointer whitespace-nowrap"
           >
             Weiny's Book
           </h1>
           <button
             type="button"
-            onclick="goHome()"
+            onclick="goAbout()"
             class="text-[11px] font-medium uppercase tracking-widest text-inkMuted hover:text-burgundy sm:border-l border-borderWarm sm:pl-2.5 whitespace-nowrap"
           >
             About me
@@ -239,7 +261,7 @@
       </div>
 
       <!-- Right Header: GitHub Auth & Editor Controls -->
-      <div id="headerAuthArea" class="flex items-center gap-2 sm:gap-2.5">
+      <div id="headerAuthArea" class="flex items-center gap-2 sm:gap-2.5 relative">
         <!-- Rendered dynamically by JS -->
       </div>
     </header>
@@ -327,7 +349,7 @@
             <input
               id="qSearchInput"
               type="text"
-              oninput="renderQuestionsSidebar()"
+              oninput="renderQuestionsSidebar(true)"
               placeholder="Tìm đề bài, từ khóa, thẻ..."
               class="w-full px-3 py-1.5 text-sm bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy placeholder:text-stone-400"
             />
@@ -355,7 +377,7 @@
                 >
                 <select
                   id="qSubFilter"
-                  onchange="renderQuestionsSidebar()"
+                  onchange="renderQuestionsSidebar(true)"
                   class="w-full px-2 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy"
                 >
                   <option value="all">Tất cả</option>
@@ -1046,6 +1068,12 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         completedIds: new Set(),
         mainTab: "study", // 'study' | 'questions'
         selectedItemId: null,
+        sidebarCollapsed: false,
+        selectedAboutPostId: null,
+        aboutSortOrder: "newest", // 'newest' | 'oldest'
+        showUpdates: false,
+        qVisibleLimit: 10,
+        subVisibleLimits: {},
         expandedCatIds: new Set(),
         expandedSubIds: new Set(),
         qStatusFilter: "all", // 'all' | 'todo' | 'done'
@@ -1090,7 +1118,9 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             state.isEditing && state.draft
               ? state.draft
               : state.selectedItemId === ABOUT_ID
-                ? state.data.about
+                ? (state.selectedAboutPostId
+                    ? (state.data.aboutPosts || []).find((p) => p.id === state.selectedAboutPostId)
+                    : state.data.about)
                 : state.data.items.find((i) => i.id === state.selectedItemId);
           if (!sourceObj) return;
           const list =
@@ -1098,6 +1128,13 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           const imgObj = list && list[idx];
           if (imgObj && isSafeImageSrc(imgObj.dataUrl)) {
             openLightbox(imageSrc(imgObj.dataUrl), imgObj.caption || "");
+          }
+        });
+
+        // Close Updates dropdown when clicking outside
+        document.addEventListener("click", (e) => {
+          if (state.showUpdates && !e.target.closest("#updatesWrapper")) {
+            closeUpdatesPanel();
           }
         });
 
@@ -1109,6 +1146,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             closeLinkModal();
             closeCategoryModal();
             closeSubtopicModal();
+            closeUpdatesPanel();
           }
         });
 
@@ -1125,7 +1163,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           `<p class="py-24 text-center font-serif text-inkMuted">Đang tải dữ liệu...</p>`;
         await loadData();
 
-        state.selectedItemId = ABOUT_ID;
+        state.selectedItemId = null;
         refreshAll();
       });
 
@@ -1149,6 +1187,27 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         )
           return null;
         d.about = { ...structuredClone(DEFAULT_ABOUT), ...(d.about || {}) };
+        if (!Array.isArray(d.aboutPosts)) {
+          const hasLegacyAbout =
+            d.about &&
+            ((d.about.content && d.about.content.trim()) ||
+              (Array.isArray(d.about.images) && d.about.images.length > 0));
+          d.aboutPosts = hasLegacyAbout
+            ? [
+                {
+                  id: "about-post-1",
+                  title: d.about.title || "About me",
+                  content: d.about.content || "",
+                  images: structuredClone(d.about.images || []),
+                  pinned: false,
+                  publishedAt: "",
+                },
+              ]
+            : [];
+        }
+        if (!Array.isArray(d.updates)) {
+          d.updates = [];
+        }
         return d;
       }
 
@@ -1306,6 +1365,56 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         const studyActions = document.getElementById("studyEditorActions");
         const qQuickAdd = document.getElementById("qQuickAddBtn");
 
+        const updatesList = state.data.updates || [];
+        const updatesRowsHtml =
+          updatesList.length === 0
+            ? `<div class="px-4 py-6 text-center text-xs text-inkMuted">Chưa có cập nhật nào.</div>`
+            : updatesList
+                .map((u) => {
+                  const tagLabel =
+                    u.action === "new" ? "[Bài mới]" : "[Cập nhật]";
+                  const tagClass =
+                    u.action === "new"
+                      ? "text-burgundy font-semibold"
+                      : "text-amber-700 font-medium";
+                  const exists = state.data.items.some((i) => i.id === u.itemId);
+                  const dateText = formatDateTime(u.timestamp);
+                  const rowInner = `
+                    <div class="text-xs leading-snug text-ink">
+                      <span class="${tagClass}">${tagLabel}</span>
+                      <span class="ml-1">${escapeHtml(u.title)}</span>
+                    </div>
+                    ${dateText ? `<div class="text-[10px] text-inkMuted mt-0.5">${escapeHtml(dateText)}</div>` : ""}
+                  `;
+                  return exists
+                    ? `<button type="button" onclick="closeUpdatesPanel();selectItem('${escapeHtml(u.itemId)}');" class="w-full text-left px-4 py-2.5 border-b border-borderWarm/60 last:border-b-0 hover:bg-sidebar transition-colors">${rowInner}</button>`
+                    : `<div class="px-4 py-2.5 border-b border-borderWarm/60 last:border-b-0 opacity-60">${rowInner}</div>`;
+                })
+                .join("");
+
+        const updatesHtml = `
+          <div id="updatesWrapper" class="relative">
+            <button
+              type="button"
+              onclick="toggleUpdatesPanel(event)"
+              class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded border border-borderWarm bg-white text-ink hover:bg-sidebar hover:text-burgundy transition-colors whitespace-nowrap"
+            >
+              Updates
+            </button>
+            ${
+              state.showUpdates
+                ? `<div class="absolute right-0 mt-2 w-80 max-w-[90vw] bg-paper border border-borderWarm rounded-md shadow-xl z-50 overflow-hidden">
+                    <div class="px-4 py-2.5 bg-sidebar border-b border-borderWarm flex items-center justify-between">
+                      <span class="text-xs font-semibold text-ink uppercase tracking-wider">Cập nhật gần đây</span>
+                      <button type="button" onclick="closeUpdatesPanel()" class="text-inkMuted hover:text-ink text-lg leading-none">&times;</button>
+                    </div>
+                    <div class="max-h-80 overflow-y-auto custom-scroll">${updatesRowsHtml}</div>
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+
         if (isEditor()) {
           studyActions.classList.remove("hidden");
           qQuickAdd.classList.remove("hidden");
@@ -1324,6 +1433,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
                 : "";
 
           area.innerHTML = `
+          ${updatesHtml}
           <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted bg-sidebar border border-borderWarm rounded px-2.5 py-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${label}
           </span>
@@ -1336,11 +1446,24 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           studyActions.classList.add("hidden");
           qQuickAdd.classList.add("hidden");
           area.innerHTML = `
+          ${updatesHtml}
           <button onclick="openLoginModal()" class="text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded border border-burgundy/40 bg-burgundyLight text-burgundy hover:bg-burgundy hover:text-white transition-colors whitespace-nowrap">
             Đăng nhập<span class="hidden sm:inline">&nbsp;chỉnh sửa</span>
           </button>
         `;
         }
+      }
+
+      function toggleUpdatesPanel(e) {
+        if (e) e.stopPropagation();
+        state.showUpdates = !state.showUpdates;
+        renderHeaderAuth();
+      }
+
+      function closeUpdatesPanel() {
+        if (!state.showUpdates) return;
+        state.showUpdates = false;
+        renderHeaderAuth();
       }
 
       function openLoginModal() {
@@ -1499,7 +1622,8 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
 
           state.isEditing = false;
           state.draft = null;
-          state.selectedItemId = ABOUT_ID;
+          state.selectedItemId = null;
+          state.selectedAboutPostId = null;
           closeLoginModal();
           refreshAll();
           showToast(`Đăng nhập GitHub thành công: @${user.login}`);
@@ -1516,6 +1640,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       function allImageObjects(data) {
         return [
           ...(data.about?.images || []),
+          ...(data.aboutPosts || []).flatMap((p) => p.images || []),
           ...data.items.flatMap((i) => [
             ...(i.images || []),
             ...(i.solutionImages || []),
@@ -1695,14 +1820,50 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
 
       // ==================== NAVIGATION & TABS ====================
       function goHome() {
+        goStudy();
+      }
+
+      function goStudy() {
         state.isEditing = false;
         state.draft = null;
-        state.selectedItemId = ABOUT_ID;
+        state.selectedItemId = null;
+        state.selectedAboutPostId = null;
         renderStudySidebar();
         renderQuestionsSidebar();
         renderMainCanvas();
         document.getElementById("mainCanvas").scrollTop = 0;
         toggleMobileSidebar(false);
+      }
+
+      function goAbout() {
+        state.isEditing = false;
+        state.draft = null;
+        state.selectedItemId = ABOUT_ID;
+        state.selectedAboutPostId = null;
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderMainCanvas();
+        document.getElementById("mainCanvas").scrollTop = 0;
+        toggleMobileSidebar(false);
+      }
+
+      function toggleDesktopSidebar() {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        const sb = document.getElementById("sidebar");
+        const btn = document.getElementById("desktopSidebarToggleBtn");
+        if (state.sidebarCollapsed) {
+          sb.classList.add("lg:hidden");
+          if (btn) {
+            btn.setAttribute("aria-label", "Mở danh mục");
+            btn.setAttribute("title", "Mở danh mục");
+          }
+        } else {
+          sb.classList.remove("lg:hidden");
+          if (btn) {
+            btn.setAttribute("aria-label", "Thu gọn danh mục");
+            btn.setAttribute("title", "Thu gọn danh mục");
+          }
+        }
       }
 
       function toggleMobileSidebar(open) {
@@ -1774,6 +1935,16 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
       function toggleSub(subId) {
         if (state.expandedSubIds.has(subId)) state.expandedSubIds.delete(subId);
         else state.expandedSubIds.add(subId);
+        renderStudySidebar();
+      }
+
+      function showMoreSubItems(subId) {
+        state.subVisibleLimits[subId] = (state.subVisibleLimits[subId] || 10) + 5;
+        renderStudySidebar();
+      }
+
+      function collapseSubItems(subId) {
+        state.subVisibleLimits[subId] = 10;
         renderStudySidebar();
       }
 
@@ -1887,8 +2058,15 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             `;
 
               if (isSubOpen) {
+                const subLimit = state.subVisibleLimits[sub.id] || 10;
+                const shouldPaginateSub = subItems.length >= 10;
+                const visibleSubItems = shouldPaginateSub
+                  ? subItems.slice(0, subLimit)
+                  : subItems;
+                const subRemaining = subItems.length - visibleSubItems.length;
+
                 html += `<div class="ml-4 pl-2 border-l border-borderWarm/80 space-y-0.5 py-0.5">`;
-                for (const item of subItems) {
+                for (const item of visibleSubItems) {
                   const isActive =
                     item.id === state.selectedItemId && !state.isEditing;
                   const isDone =
@@ -1905,6 +2083,16 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
                     ${badge}
                   </button>
                 `;
+                }
+                if (shouldPaginateSub && (subRemaining > 0 || subLimit > 10)) {
+                  html += `<div class="flex items-center gap-2 px-2 pt-1">`;
+                  if (subRemaining > 0) {
+                    html += `<button type="button" onclick="showMoreSubItems('${sub.id}')" class="text-[11px] font-medium text-burgundy hover:underline">Hiện thêm (+${Math.min(5, subRemaining)})</button>`;
+                  }
+                  if (subLimit > 10) {
+                    html += `<button type="button" onclick="collapseSubItems('${sub.id}')" class="text-[11px] font-medium text-inkMuted hover:text-ink hover:underline">Ẩn bớt</button>`;
+                  }
+                  html += `</div>`;
                 }
                 html += `</div>`;
               }
@@ -1951,7 +2139,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               (s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`,
             )
             .join("");
-        if (doRender) renderQuestionsSidebar();
+        if (doRender) renderQuestionsSidebar(true);
       }
 
       function setQuestionStatusFilter(status) {
@@ -1971,10 +2159,21 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         doneBtn.className =
           (status === "done" ? active : inactive) +
           " border-l border-borderWarm";
-        renderQuestionsSidebar();
+        renderQuestionsSidebar(true);
       }
 
-      function renderQuestionsSidebar() {
+      function showMoreQuestions() {
+        state.qVisibleLimit += 5;
+        renderQuestionsSidebar(false);
+      }
+
+      function collapseQuestions() {
+        state.qVisibleLimit = 10;
+        renderQuestionsSidebar(false);
+      }
+
+      function renderQuestionsSidebar(resetLimit = false) {
+        if (resetLimit) state.qVisibleLimit = 10;
         const container = document.getElementById("questionsListContainer");
         const query = document
           .getElementById("qSearchInput")
@@ -2015,7 +2214,13 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           return;
         }
 
-        container.innerHTML = filtered
+        const shouldPaginate = filtered.length >= 10;
+        const displayed = shouldPaginate
+          ? filtered.slice(0, state.qVisibleLimit)
+          : filtered;
+        const remaining = filtered.length - displayed.length;
+
+        const listHtml = displayed
           .map((item) => {
             const isActive =
               item.id === state.selectedItemId && !state.isEditing;
@@ -2040,6 +2245,16 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         `;
           })
           .join("");
+
+        const paginationHtml =
+          shouldPaginate && (remaining > 0 || state.qVisibleLimit > 10)
+            ? `<div class="px-4 py-3 flex items-center justify-center gap-2 border-b border-borderWarm/70 bg-sidebar/40">
+                ${remaining > 0 ? `<button type="button" onclick="showMoreQuestions()" class="text-xs font-medium px-3 py-1.5 rounded border border-burgundy/40 bg-burgundyLight text-burgundy hover:bg-burgundy hover:text-white transition-colors">Hiện thêm (+${Math.min(5, remaining)} câu)</button>` : ""}
+                ${state.qVisibleLimit > 10 ? `<button type="button" onclick="collapseQuestions()" class="text-xs font-medium px-3 py-1.5 rounded border border-borderWarm bg-white text-inkMuted hover:text-ink hover:bg-sidebar transition-colors">Ẩn bớt</button>` : ""}
+              </div>`
+            : "";
+
+        container.innerHTML = listHtml + paginationHtml;
       }
 
       // ==================== MAIN CANVAS: READER OR OBSIDIAN EDITOR ====================
@@ -2065,7 +2280,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         if (!item) {
           container.innerHTML = `
           <div class="py-24 text-center space-y-4">
-            <p class="font-serif text-xl text-inkMuted">Chọn một bài viết hoặc câu hỏi ở cột bên trái để bắt đầu.</p>
+            <p class="font-serif text-xl text-inkMuted">Chọn một mục để xem.</p>
             ${isEditor() ? `<button onclick="startNewItem('question')" class="text-sm font-medium px-4 py-2 rounded bg-burgundy text-white hover:bg-burgundyDark">+ Soạn câu hỏi mới</button>` : ""}
           </div>
         `;
@@ -2205,33 +2420,181 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         return parsedHtml + galleryHtml;
       }
 
+      function formatDateTime(val) {
+        if (!val) return "";
+        const d = new Date(val);
+        if (Number.isNaN(d.getTime())) return "";
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function toDatetimeLocalValue(date = new Date()) {
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function getSortedAboutPosts() {
+        const posts = [...(state.data.aboutPosts || [])];
+        posts.sort((a, b) => {
+          const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
+          const ta = a.publishedAt ? Date.parse(a.publishedAt) : NaN;
+          const tb = b.publishedAt ? Date.parse(b.publishedAt) : NaN;
+          const validA = !Number.isNaN(ta);
+          const validB = !Number.isNaN(tb);
+          if (validA && !validB) return -1;
+          if (!validA && validB) return 1;
+          if (!validA && !validB) return 0;
+          return state.aboutSortOrder === "oldest" ? ta - tb : tb - ta;
+        });
+        return posts;
+      }
+
+      function setAboutSortOrder(order) {
+        state.aboutSortOrder = order;
+        renderAbout(document.getElementById("canvasContainer"));
+      }
+
+      function openAboutPost(postId) {
+        state.selectedAboutPostId = postId;
+        renderAbout(document.getElementById("canvasContainer"));
+        document.getElementById("mainCanvas").scrollTop = 0;
+      }
+
+      function togglePinAboutPost(postId) {
+        if (!isEditor()) return;
+        const post = (state.data.aboutPosts || []).find((p) => p.id === postId);
+        if (!post) return;
+        post.pinned = !post.pinned;
+        saveDataLocally();
+        renderAbout(document.getElementById("canvasContainer"));
+        showToast(post.pinned ? "Đã ghim bài viết." : "Đã bỏ ghim bài viết.");
+      }
+
+      function deleteAboutPost(postId) {
+        if (!isEditor()) return;
+        state.data.aboutPosts = (state.data.aboutPosts || []).filter(
+          (p) => p.id !== postId,
+        );
+        if (state.selectedAboutPostId === postId) {
+          state.selectedAboutPostId = null;
+        }
+        saveDataLocally();
+        renderAbout(document.getElementById("canvasContainer"));
+        showToast("Đã xóa bài viết.");
+      }
+
       function renderAbout(container) {
-        const about = state.data.about;
+        const posts = getSortedAboutPosts();
+        const activePost = state.selectedAboutPostId
+          ? posts.find((p) => p.id === state.selectedAboutPostId)
+          : null;
+
+        if (activePost) {
+          const dateText = formatDateTime(activePost.publishedAt);
+          container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-inkMuted">
+            <button type="button" onclick="state.selectedAboutPostId=null;renderAbout(document.getElementById('canvasContainer'));" class="font-medium hover:text-burgundy">← Quay lại danh sách About me</button>
+            ${
+              isEditor()
+                ? `<div class="flex items-center gap-3">
+                    <button type="button" onclick="togglePinAboutPost('${activePost.id}')" class="hover:text-burgundy">${activePost.pinned ? "Bỏ ghim" : "Ghim"}</button>
+                    <button type="button" onclick="startEditAboutPost('${activePost.id}')" class="font-medium text-burgundy hover:underline">Chỉnh sửa</button>
+                    <button type="button" onclick="deleteAboutPost('${activePost.id}')" class="hover:text-red-700 transition-colors">Xóa</button>
+                  </div>`
+                : ""
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            ${activePost.pinned ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-burgundyLight text-burgundy border border-burgundy/25">📌 Đã ghim</span>` : ""}
+            ${dateText ? `<span class="text-xs text-inkMuted">${escapeHtml(dateText)}</span>` : ""}
+          </div>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-ink leading-tight tracking-tight">${escapeHtml(activePost.title)}</h2>
+          <hr class="my-6 border-0 h-[1.5px] bg-burgundy">
+          <div class="math-prose">${renderContentWithImages(activePost.content, activePost.images, "img")}</div>
+        `;
+          renderMath(container);
+          return;
+        }
+
+        const listHtml =
+          posts.length === 0
+            ? `<div class="py-16 text-center text-sm text-inkMuted border border-dashed border-borderWarm rounded-md">Chưa có bài viết nào trong About me.</div>`
+            : posts
+                .map((post) => {
+                  const dateText = formatDateTime(post.publishedAt);
+                  const previewRaw = (post.content || "")
+                    .replace(/\[\[[^\]]+\]\]/g, "")
+                    .replace(/[#>*`]/g, "")
+                    .trim();
+                  const snippet =
+                    previewRaw.length > 160
+                      ? previewRaw.slice(0, 160) + "…"
+                      : previewRaw;
+                  return `
+                  <article onclick="openAboutPost('${post.id}')" class="group p-5 bg-white/80 hover:bg-white border ${post.pinned ? "border-burgundy/40" : "border-borderWarm"} rounded-md cursor-pointer transition-colors">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          ${post.pinned ? `<span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-burgundyLight text-burgundy border border-burgundy/25">📌 Ghim</span>` : ""}
+                          ${dateText ? `<span class="text-[11px] text-inkMuted">${escapeHtml(dateText)}</span>` : ""}
+                        </div>
+                        <h3 class="font-serif font-bold text-xl text-ink group-hover:text-burgundy transition-colors leading-snug">${escapeHtml(post.title)}</h3>
+                        ${snippet ? `<p class="mt-1.5 text-sm text-inkMuted line-clamp-2 leading-relaxed">${escapeHtml(snippet)}</p>` : ""}
+                      </div>
+                      ${
+                        isEditor()
+                          ? `<div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                              <button type="button" onclick="togglePinAboutPost('${post.id}')" class="text-[11px] px-2 py-1 rounded border border-borderWarm bg-paper hover:bg-activeItem text-inkMuted hover:text-burgundy transition-colors">${post.pinned ? "Bỏ ghim" : "Ghim"}</button>
+                              <button type="button" onclick="startEditAboutPost('${post.id}')" class="text-[11px] px-2 py-1 rounded border border-borderWarm bg-paper hover:bg-activeItem text-burgundy font-medium transition-colors">Sửa</button>
+                              <button type="button" onclick="deleteAboutPost('${post.id}')" class="text-[11px] px-2 py-1 rounded border border-borderWarm bg-paper hover:bg-red-50 text-inkMuted hover:text-red-700 transition-colors">&times;</button>
+                            </div>`
+                          : ""
+                      }
+                    </div>
+                  </article>
+                `;
+                })
+                .join("");
+
         container.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-4 text-xs text-inkMuted">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-inkMuted">
           <span>Giới thiệu</span>
-          ${isEditor() ? `<button onclick="startEditAbout()" class="font-medium text-burgundy hover:underline">Chỉnh sửa</button>` : ""}
+          ${isEditor() ? `<button type="button" onclick="startNewAboutPost()" class="text-xs font-medium px-3 py-1.5 rounded bg-burgundy text-white hover:bg-burgundyDark transition-colors">+ Viết bài mới</button>` : ""}
         </div>
-        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-ink leading-tight tracking-tight">${escapeHtml(about.title)}</h2>
+        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-ink leading-tight tracking-tight">${escapeHtml(state.data.about?.title || "About me")}</h2>
         <hr class="my-6 border-0 h-[1.5px] bg-burgundy">
-        <div class="math-prose">${renderContentWithImages(about.content, about.images, "img")}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-xs text-inkMuted">${posts.length} bài viết</span>
+          <div class="flex items-center gap-2 text-xs">
+            <label for="aboutSortSelect" class="text-inkMuted">Sắp xếp:</label>
+            <select id="aboutSortSelect" onchange="setAboutSortOrder(this.value)" class="px-2.5 py-1 bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">
+              <option value="newest" ${state.aboutSortOrder === "newest" ? "selected" : ""}>Mới nhất trước</option>
+              <option value="oldest" ${state.aboutSortOrder === "oldest" ? "selected" : ""}>Cũ nhất trước</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-3.5">${listHtml}</div>
       `;
         renderMath(container);
       }
 
-      function startEditAbout() {
+      function startNewAboutPost() {
         if (!isEditor()) return;
-        const about = state.data.about;
         state.draft = {
-          isAbout: true,
+          isAboutPost: true,
+          isNew: true,
+          id: "about-" + Date.now(),
           type: "theory",
-          title: about.title,
+          title: "",
           tagsText: "",
-          content: about.content || "",
+          content: "",
           answer: "",
           solution: "",
-          images: structuredClone(about.images || []),
+          images: [],
           solutionImages: [],
+          pinned: false,
+          publishedAt: toDatetimeLocalValue(),
         };
         state.isEditing = true;
         state.editorViewMode = "split";
@@ -2239,6 +2602,37 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         renderStudySidebar();
         renderQuestionsSidebar();
         renderObsidianEditor();
+      }
+
+      function startEditAboutPost(postId) {
+        if (!isEditor()) return;
+        const post = (state.data.aboutPosts || []).find((p) => p.id === postId);
+        if (!post) return;
+        state.draft = {
+          isAboutPost: true,
+          isNew: false,
+          id: post.id,
+          type: "theory",
+          title: post.title || "",
+          tagsText: "",
+          content: post.content || "",
+          answer: "",
+          solution: "",
+          images: structuredClone(post.images || []),
+          solutionImages: [],
+          pinned: Boolean(post.pinned),
+          publishedAt: post.publishedAt || "",
+        };
+        state.isEditing = true;
+        state.editorViewMode = "split";
+        state.lastFocusedTextareaId = "editorContentArea";
+        renderStudySidebar();
+        renderQuestionsSidebar();
+        renderObsidianEditor();
+      }
+
+      function startEditAbout() {
+        startNewAboutPost();
       }
 
       function toggleCompleted(itemId) {
@@ -2334,6 +2728,31 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           showToast("Đã lưu trang About me.");
           return;
         }
+        if (d.isAboutPost) {
+          if (!Array.isArray(state.data.aboutPosts)) state.data.aboutPosts = [];
+          const postPayload = {
+            id: d.id,
+            title: d.title.trim(),
+            content: d.content,
+            images: d.images || [],
+            pinned: Boolean(d.pinned),
+            publishedAt: d.publishedAt || "",
+          };
+          if (d.isNew) {
+            state.data.aboutPosts.push(postPayload);
+          } else {
+            const idx = state.data.aboutPosts.findIndex((p) => p.id === d.id);
+            if (idx !== -1) state.data.aboutPosts[idx] = postPayload;
+          }
+          state.selectedItemId = ABOUT_ID;
+          state.selectedAboutPostId = postPayload.id;
+          state.isEditing = false;
+          state.draft = null;
+          saveDataLocally();
+          renderMainCanvas();
+          showToast("Đã lưu bài viết About me.");
+          return;
+        }
         const payload = {
           id: d.id,
           subtopicId: d.subtopicId,
@@ -2355,6 +2774,20 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         } else {
           const idx = state.data.items.findIndex((i) => i.id === d.id);
           if (idx !== -1) state.data.items[idx] = payload;
+        }
+
+        // Ghi nhận thông báo Updates (không áp dụng cho bài viết trong About me)
+        if (!Array.isArray(state.data.updates)) state.data.updates = [];
+        state.data.updates.unshift({
+          id: "upd-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          itemId: payload.id,
+          title: payload.title,
+          type: payload.type,
+          action: d.isNew ? "new" : "update",
+          timestamp: new Date().toISOString(),
+        });
+        if (state.data.updates.length > 50) {
+          state.data.updates = state.data.updates.slice(0, 50);
         }
 
         state.selectedItemId = payload.id;
@@ -2448,7 +2881,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           </div>
 
           <!-- Metadata Row -->
-          <div class="${d.isAbout ? "hidden" : ""} grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="${d.isAbout || d.isAboutPost ? "hidden" : ""} grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Loại nội dung</label>
               <select onchange="state.draft.type=this.value;renderObsidianEditor();" class="w-full px-3 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">
@@ -2462,6 +2895,22 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             </div>
           </div>
 
+          ${
+            d.isAboutPost
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                  <div>
+                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Thời gian đăng</label>
+                    <input type="datetime-local" value="${escapeHtml(d.publishedAt || "")}" oninput="state.draft.publishedAt=this.value"
+                      class="w-full px-3 py-1.5 text-xs bg-white border border-borderWarm rounded focus:outline-none focus:border-burgundy">
+                  </div>
+                  <label class="inline-flex items-center gap-2 text-xs text-ink cursor-pointer py-1.5">
+                    <input type="checkbox" ${d.pinned ? "checked" : ""} onchange="state.draft.pinned=this.checked" class="accent-[#6E1E1E] w-4 h-4">
+                    <span>Ghim bài viết lên đầu</span>
+                  </label>
+                </div>`
+              : ""
+          }
+
           <!-- Title & Tags (Obsidian feel) -->
           <div class="space-y-2">
             <input type="text" value="${escapeHtml(d.title)}" oninput="state.draft.title=this.value;updateLivePreview();"
@@ -2469,7 +2918,7 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               class="w-full bg-transparent border-b border-borderWarm pb-2 font-serif font-bold text-3xl text-ink focus:outline-none focus:border-burgundy placeholder:text-stone-400">
             <input type="text" value="${escapeHtml(d.tagsText)}" oninput="state.draft.tagsText=this.value"
               placeholder="Thẻ (cách nhau bằng dấu phẩy): đạo hàm, phương tích, giới hạn..."
-              class="${d.isAbout ? "hidden" : ""} w-full bg-transparent text-xs text-inkMuted focus:outline-none placeholder:text-stone-400">
+              class="${d.isAbout || d.isAboutPost ? "hidden" : ""} w-full bg-transparent text-xs text-inkMuted focus:outline-none placeholder:text-stone-400">
           </div>
 
           <!-- Formatting Toolbar -->
@@ -2951,6 +3400,9 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
 
       function deleteItem(itemId) {
         state.data.items = state.data.items.filter((i) => i.id !== itemId);
+        state.data.updates = (state.data.updates || []).filter(
+          (u) => u.itemId !== itemId,
+        );
         state.completedIds.delete(itemId);
         saveCompletedLocally();
         if (state.selectedItemId === itemId)
@@ -3028,21 +3480,19 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
         const prefix = opts?.prefix || "img";
         const usedIndices = opts?.usedIndices || new Set();
 
+        // Store multi-line figure blocks, internal links, and LaTeX math as placeholders
+        // so Markdown formatting and line-by-line <p> wrapping never corrupt them
+        const figureBlocks = [];
+        const internalLinks = [];
+        const mathBlocks = [];
+        const mathInlines = [];
+
         let escaped = escapeHtml(text);
 
-        // External links: [label](https://...)
-        escaped = escaped.replace(
-          /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-          '<a href="$2" target="_blank" rel="noopener noreferrer" class="external-link">$1</a>',
-        );
-
-        // Store multi-line figure blocks as placeholders so the line-by-line loop doesn't wrap them in <p>
-        const figureBlocks = [];
-
-        // Internal wiki links & inline image markers: [[...]]
+        // 1. Internal wiki links & inline image markers: [[...]]
+        // Processed before math extraction so titles containing $...$ still match verbatim
         escaped = escaped.replace(/\[\[([^\]]+)\]\]/g, (match, inner) => {
           const trimmed = inner.trim();
-          // Inline image marker: [[img:1]] or [[solimg:1]]
           const imgMatch = trimmed.match(/^(img|solimg):(\d+)$/i);
           if (imgMatch && imgMatch[1].toLowerCase() === prefix.toLowerCase()) {
             const num = parseInt(imgMatch[2], 10);
@@ -3056,14 +3506,16 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
                 : "";
 
               const figureHtml = `<figure class="my-4 bg-white border border-borderWarm rounded p-2 shadow-sm"><img src="${safeSrc}" alt="${safeAlt}" data-lightbox-index="${num - 1}" data-lightbox-scope="${escapeHtml(prefix)}" class="w-full max-h-80 object-contain rounded cursor-zoom-in mx-auto">${safeCaption ? `<figcaption class="mt-1.5 text-center text-xs font-serif italic text-inkMuted">${safeCaption}</figcaption>` : ""}</figure>`;
-              const token = `@@FIG_BLOCK_${figureBlocks.length}@@`;
+              const token = `@@FIGBLOCK${figureBlocks.length}@@`;
               figureBlocks.push(figureHtml);
               return `\n${token}\n`;
             }
-            return `<span class="text-xs italic text-inkMuted">[Ảnh #${num} không tồn tại]</span>`;
+            const missingHtml = `<span class="text-xs italic text-inkMuted">[Ảnh #${num} không tồn tại]</span>`;
+            const token = `@@INTLINK${internalLinks.length}@@`;
+            internalLinks.push(missingHtml);
+            return token;
           }
 
-          // Internal link: [[target]] or [[target|label]]
           const parts = trimmed.split("|");
           const targetRaw = parts[0].trim();
           const customLabel = parts[1]?.trim();
@@ -3072,12 +3524,39 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
               i.id === targetRaw ||
               i.title.toLowerCase() === targetRaw.toLowerCase(),
           );
-          if (found) {
-            const label = customLabel || found.title;
-            return `<button type="button" class="internal-link" onclick="selectItem('${found.id}')">${escapeHtml(label)}</button>`;
-          }
-          return `<span class="text-xs italic text-inkMuted border border-dashed border-borderWarm px-1.5 py-0.5 rounded">${escapeHtml(customLabel || targetRaw)}</span>`;
+          const linkHtml = found
+            ? `<button type="button" class="internal-link" onclick="selectItem('${found.id}')">${escapeHtml(customLabel || found.title)}</button>`
+            : `<span class="text-xs italic text-inkMuted border border-dashed border-borderWarm px-1.5 py-0.5 rounded">${escapeHtml(customLabel || targetRaw)}</span>`;
+          const token = `@@INTLINK${internalLinks.length}@@`;
+          internalLinks.push(linkHtml);
+          return token;
         });
+
+        // 2. Protect display math blocks ($$...$$ and \[...\]) including multi-line formulas
+        escaped = escaped.replace(
+          /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]/g,
+          (match) => {
+            const token = `@@MATHBLOCK${mathBlocks.length}@@`;
+            mathBlocks.push(match);
+            return `\n${token}\n`;
+          },
+        );
+
+        // 3. Protect inline math (\(...\) and $...$) so *, **, ` inside LaTeX are untouched
+        escaped = escaped.replace(
+          /\\\([\s\S]*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])+\$/g,
+          (match) => {
+            const token = `@@MATHINLINE${mathInlines.length}@@`;
+            mathInlines.push(match);
+            return token;
+          },
+        );
+
+        // 4. External links: [label](https://...)
+        escaped = escaped.replace(
+          /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer" class="external-link">$1</a>',
+        );
 
         escaped = escaped
           .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
@@ -3105,10 +3584,14 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
             closeLists();
             continue;
           }
-          if (/^@@FIG_BLOCK_\d+@@$/.test(line)) {
+          if (/^@@FIGBLOCK\d+@@$/.test(line)) {
             closeLists();
             const idx = parseInt(line.match(/\d+/)[0], 10);
             out.push(figureBlocks[idx]);
+          } else if (/^@@MATHBLOCK\d+@@$/.test(line)) {
+            closeLists();
+            const idx = parseInt(line.match(/\d+/)[0], 10);
+            out.push(`<div class="math-display-block">${mathBlocks[idx]}</div>`);
           } else if (line.startsWith("### ")) {
             closeLists();
             out.push(`<h3>${line.slice(4)}</h3>`);
@@ -3150,7 +3633,11 @@ $$P(A \\mid B) = \\frac{20/56}{35/56} = \\frac{4}{7}.$$`,
           }
         }
         closeLists();
-        return out.join("\n");
+
+        let result = out.join("\n");
+        result = result.replace(/@@MATHINLINE(\d+)@@/g, (_, idx) => mathInlines[Number(idx)]);
+        result = result.replace(/@@INTLINK(\d+)@@/g, (_, idx) => internalLinks[Number(idx)]);
+        return result;
       }
 
       function escapeHtml(str) {
