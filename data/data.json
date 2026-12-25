@@ -180,7 +180,7 @@
     },
     {
       "id": "item-1798045309971",
-      "subtopicId": "sub-1798045307365",
+      "subtopicId": "sub-condprob",
       "type": "question",
       "title": "Đưa bi (Thi thử TN NK-LTT 171126)",
       "tags": [],
@@ -201,9 +201,21 @@
       "type": "theory",
       "title": "Các mánh giải phương trình đa thức",
       "tags": [],
-      "content": "# Giới thiệu\nPhương trình đa thức là dạng phương trình bình thường, được mô tả đầy đủ bằng các toán tử cộng, trừ, nhân, chia, luỹ thừa.\nBài viết này là về những kỹ thuật giải phương trình đa thức sao cho nhanh và chuẩn xác.\n",
+      "content": "# Giới thiệu\nPhương trình đa thức là dạng phương trình bình thường, được mô tả đầy đủ bằng các toán tử cộng, trừ, nhân, chia, luỹ thừa.\nBài viết này là về những kỹ thuật giải phương trình đa thức sao cho nhanh và chuẩn xác.\n## Đổi biến và đặt ẩn phụ\nKỹ thuật này giúp đơn giản hoá các dấu khó chịu như căn thức hoặc các hàm siêu việt như lượng giác hay logarithm, giúp việc giải phương trình gọn gàng hơn.\n### Một số hướng đặt phổ biến:\n1. biểu thức có chứa căn\nTa sẽ đặt t làm ẩn phụ thay cho biểu thức chứa căn và tìm cách biểu diễn x theo t. Việc làm này thường loại bỏ được dấu căn, giúp phương trình dễ dàng được giải.\nBài tập ví dụ: [[Đổi biến chứa căn]]\n",
       "answer": "",
       "solution": "",
+      "images": [],
+      "solutionImages": []
+    },
+    {
+      "id": "item-1798163627759",
+      "subtopicId": "sub-1798112644526",
+      "type": "question",
+      "title": "Đổi biến chứa căn",
+      "tags": [],
+      "content": "Giải phương trình $x-2\\sqrt{x-1}-4 =0$",
+      "answer": "$x = 8 \\pm 2\\sqrt6$",
+      "solution": "Đặt ẩn phụ $t = \\sqrt{x-1}$, ta có\n$t^2 = x-1 \\\\\n\\Leftrightarrow x = t^2 + 1$\nVậy ta có phương trình mới:\n$t^2 - 1 -2t-4 = 0 \\\\\n\\Leftrightarrow t^2 - 2t - 5 = 0$ \nGiải nhanh ta có\n$$\nt = 1 \\pm \\sqrt6 \\\\\n\\Rightarrow x = 8 \\pm 2\\sqrt6\n$$\n",
       "images": [],
       "solutionImages": []
     }
@@ -232,6 +244,30 @@
     }
   ],
   "updates": [
+    {
+      "id": "upd-1798170826423-5xow",
+      "itemId": "item-1798045309971",
+      "title": "Đưa bi (Thi thử TN NK-LTT 171126)",
+      "type": "question",
+      "action": "update",
+      "timestamp": "2026-12-25T03:53:46.423Z"
+    },
+    {
+      "id": "upd-1798167355921-144u",
+      "itemId": "item-1798112646266",
+      "title": "Các mánh giải phương trình đa thức",
+      "type": "theory",
+      "action": "update",
+      "timestamp": "2026-12-25T02:55:55.921Z"
+    },
+    {
+      "id": "upd-1798166845020-2pwj",
+      "itemId": "item-1798163627759",
+      "title": "Đổi biến chứa căn",
+      "type": "question",
+      "action": "new",
+      "timestamp": "2026-12-25T02:47:25.020Z"
+    },
     {
       "id": "upd-1798126139087-2j23",
       "itemId": "item-1798112646266",
